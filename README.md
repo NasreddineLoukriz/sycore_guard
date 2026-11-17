@@ -26,6 +26,10 @@ dependencies:
     # git: { url: <repo>, ref: v0.1.0 }   # once published
 ```
 
+The demo app is [`../sy_step`](../sy_step) (HabitSafe / Sy_step); the design
+notes, the decision cards (D1…D27) and the threat model are in
+[`docs/`](docs/README.md).
+
 ## What the host must provide
 
 Two things cannot live in a package:
