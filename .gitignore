@@ -1,0 +1,20 @@
+# Dart / Flutter
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+coverage/
+*.iml
+.idea/
+.flutter-plugins
+.flutter-plugins-dependencies
+pubspec.lock
+
+# Local platform folders (this package ships no runnable platform app)
+/android/
+/ios/
+/linux/
+/macos/
+/windows/
+/web/

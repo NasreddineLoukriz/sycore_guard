@@ -1,0 +1,16 @@
+# This file configures the analyzer for the standalone SYcore Guard package.
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
+    - windows/**
+    - macos/**
+    - linux/**
+
+linter:
+  rules:
+    # keep the defaults from flutter_lints; add package-specific rules here

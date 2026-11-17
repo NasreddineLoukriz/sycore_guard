@@ -1,0 +1,22 @@
+name: sycore_guard
+description: "SYcore Guard — a keyless egress/ingress guard for AI traffic, with an on-device model stage."
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # The on-device model stage (GuardService / GuardModelClassifier).
+  # The host registers the engine (for example LiteRtLmEngine) and provides
+  # the weights; this package only opens a chat and drives it.
+  flutter_edge_ai: ^2.6.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

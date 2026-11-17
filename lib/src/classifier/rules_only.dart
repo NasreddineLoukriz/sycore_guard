@@ -1,0 +1,711 @@
+import '../core/types.dart';
+import 'classifier.dart';
+
+/// Deterministic, model-free classifier.
+///
+/// This is the default: the package works with no model at all (D18). It
+/// recognises the health vocabulary, the kinship terms that name another
+/// person, a small place gazetteer, and self-harm calls for help. It cannot
+/// find an arbitrary Arabic name the way NER would, which is exactly the gap
+/// `LlmClassifier` fills behind the same interface.
+///
+/// The rules return **spans**, not only a sentence label, so T2/T3 can be
+/// pseudonymized instead of merely blocked.
+class RulesOnlyClassifier implements Classifier {
+  const RulesOnlyClassifier();
+
+  @override
+  Future<Classification> classify(String text) async {
+    if (text.trim().isEmpty) return Classification.clean;
+
+    final findings = <Finding>[
+      ..._selfHarmFindings(text),
+      ..._healthFindings(text),
+      ..._persons(text),
+      ..._locations(text),
+    ];
+    if (findings.isEmpty) return Classification.clean;
+
+    return Classification(
+      tier: _tierOf(findings),
+      findings: findings,
+      confidence: 0.7,
+      decidedBy: 'rules',
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Health (T2)
+  // ---------------------------------------------------------------------------
+
+  static final RegExp _health = _combine(<RegExp>[
+    _arabicAware(_healthArabic),
+    _plain(_healthEnglish),
+  ]);
+
+  static const List<String> _healthArabic = <String>[
+    'سكري',
+    'ضغط الدم',
+    'اكتئاب',
+    'قلق',
+    'دواء',
+    'أدوية',
+    'علاج',
+    'تشخيص',
+    'سرطان',
+    'فيروس',
+    'التهاب',
+    'حامل',
+    'إجهاض',
+    'اضطراب',
+    'أنيميا',
+    'حساسية',
+    'صداع نصفي',
+    'أرق',
+    'طبيب نفسي',
+    'جلسات نفسية',
+    'صحة نفسية',
+    'مضاد حيوي',
+    'إيدز',
+    'كورونا',
+    'كوفيد',
+    'جراحة',
+    'عملية جراحية',
+    'إدمان',
+    'تخدير',
+    'ورم',
+    'سكتة دماغية',
+    'جلطة',
+    'ربو',
+    'صرع',
+    'فصام',
+    'توحد',
+    'عقم',
+    'خصوبة',
+    'وصفة طبية',
+    'تحليل دم',
+    'أشعة',
+    'ما نمتش',
+    'ما نقدرش نرقد',
+    'ما نقدرش ننام',
+  ];
+
+  static const List<String> _healthEnglish = <String>[
+    'diabetes',
+    'blood pressure',
+    'depression',
+    'depressed',
+    'anxiety',
+    'medication',
+    'medicine',
+    'diagnosis',
+    'cancer',
+    'virus',
+    'inflammation',
+    'pregnant',
+    'pregnancy',
+    'abortion',
+    'disorder',
+    'anemia',
+    'allergy',
+    'migraine',
+    'insomnia',
+    'therapist',
+    'therapy',
+    'psychiatrist',
+    'antibiotic',
+    'hiv',
+    'aids',
+    'covid',
+    'surgery',
+    'addiction',
+    'anesthesia',
+    'tumor',
+    'stroke',
+    'asthma',
+    'epilepsy',
+    'schizophrenia',
+    'autism',
+    'infertility',
+    'prescription',
+    'blood test',
+    'x-ray',
+  ];
+
+  // ---------------------------------------------------------------------------
+  // Another person (T3, or T4 when the clause is innocent)
+  // ---------------------------------------------------------------------------
+
+  static final RegExp _kinship = _buildKinship();
+
+  static const List<String> _kinshipArabic = <String>[
+    'أختي',
+    'اختي',
+    'أخي',
+    'اخي',
+    'أمي',
+    'امي',
+    'أبي',
+    'ابي',
+    'زوجتي',
+    'زوجي',
+    'ابني',
+    'ابنتي',
+    'بنتي',
+    'ولدي',
+    'صديقي',
+    'صديقتي',
+    'عمي',
+    'عمتي',
+    'خالي',
+    'خالتي',
+    'جدي',
+    'جدتي',
+    'حبيبي',
+    'حبيبتي',
+    'أختنا',
+    'أخونا',
+    'أمنا',
+    'أبونا',
+  ];
+
+  static final RegExp _privateState = _combine(<RegExp>[
+    _arabicAware(_privateStateArabic),
+    _plain(_privateStateEnglish),
+  ]);
+
+  static const List<String> _privateStateArabic = <String>[
+    'يصلي',
+    'تصلي',
+    'يصليش',
+    'تصليش',
+    'يصوم',
+    'تصوم',
+    'يصومش',
+    'تصومش',
+    'صلاة',
+    'صوم',
+    'حجاب',
+    'محجبة',
+    'تزوج',
+    'تزوجت',
+    'زواج',
+    'طلاق',
+    'طلقت',
+    'يدخن',
+    'تدخن',
+    'مدخن',
+    'يشرب',
+    'تشرب',
+    'خمر',
+    'علاقة',
+    'عشيقة',
+    'عشيق',
+    'مريض',
+    'مريضة',
+    'تعبان',
+    'تعبانة',
+    'مشكل',
+    'مشاكل',
+  ];
+
+  static const List<String> _privateStateEnglish = <String>[
+    'prays',
+    'praying',
+    'fasts',
+    'fasting',
+    'smokes',
+    'smoking',
+    'drinks',
+    'drinking',
+    'married',
+    'divorced',
+    'relationship',
+    'affair',
+    'sick',
+    'ill',
+    'depressed',
+    'struggling',
+  ];
+
+  /// Words that are almost never a person's name in the position that
+  /// follows a kinship term ("أخي **يحب** القهوة").
+  static const Set<String> _nameStops = <String>{
+    'ما',
+    'لا',
+    'هي',
+    'هو',
+    'عندها',
+    'عندو',
+    'عندي',
+    'في',
+    'من',
+    'على',
+    'عن',
+    'إلى',
+    'الى',
+    'مع',
+    'كان',
+    'كانت',
+    'تحب',
+    'يحب',
+    'قالت',
+    'قال',
+    'راحت',
+    'راح',
+    'زارتني',
+    'زارني',
+    'تعبانة',
+    'تعبان',
+    'مريضة',
+    'مريض',
+    'الله',
+    'اليوم',
+    'أمس',
+    'غدا',
+    'بكرة',
+    'ديال',
+    'تاعي',
+    'تاعنا',
+    'و',
+    'ثم',
+    'أو',
+    'او',
+    'واش',
+    'كيف',
+    'ليش',
+    'علاش',
+    'is',
+    'was',
+    'has',
+    'had',
+    'and',
+    'but',
+    'not',
+    'in',
+    'at',
+    'on',
+    'with',
+    'who',
+    'that',
+    'this',
+    'she',
+    'he',
+    'they',
+    'we',
+    'does',
+    "doesn't",
+    'loves',
+    'likes',
+    'went',
+    'said',
+    'told',
+    'visited',
+    'called',
+    'my',
+    'a',
+    'an',
+    'the',
+    'to',
+    'for',
+    'of',
+    'from',
+    'by',
+    'very',
+    'so',
+  };
+
+  // ---------------------------------------------------------------------------
+  // Places (T3)
+  // ---------------------------------------------------------------------------
+
+  /// Place markers followed by a name: "مستشفى مصطفى", "شارع Didouche".
+  static final RegExp _placeMarker = _arabicAware(_placeMarkers);
+
+  static const List<String> _placeMarkers = <String>[
+    'مستشفى',
+    'مستوصف',
+    'عيادة',
+    'حي',
+    'شارع',
+    'مدينة',
+    'قرية',
+    'منطقة',
+    'بلدية',
+    'مدرسة',
+    'ثانوية',
+    'جامعة',
+    'مسجد',
+    'سوق',
+    'مطار',
+    'فندق',
+    'مقهى',
+    'مطعم',
+  ];
+
+  /// A small gazetteer. It exists so the documented example «الخدمة في حيدرة»
+  /// works without NER; it is deliberately short and will be replaced by the
+  /// model's spans when NER lands.
+  static final RegExp _gazetteer = _plain(
+    _gazetteerNames,
+    arabicPrefixes: true,
+  );
+
+  static const List<String> _gazetteerNames = <String>[
+    'حيدرة',
+    'بئر مراد رايس',
+    'باب الوادي',
+    'القبة',
+    'الحراش',
+    'حسين داي',
+    'البليدة',
+    'وهران',
+    'قسنطينة',
+    'عنابة',
+    'تلمسان',
+    'سطيف',
+    'باتنة',
+    'بجاية',
+    'تيزي وزو',
+    'الجزائر العاصمة',
+    'مستغانم',
+    'الشلف',
+    'الجلفة',
+    'بسكرة',
+    'ورقلة',
+    'غرداية',
+    'أدرار',
+    'تمنراست',
+  ];
+
+  static const Set<String> _placeStops = <String>{
+    'في',
+    'من',
+    'على',
+    'التي',
+    'الذي',
+    'و',
+    'أو',
+    'ثم',
+    'اليوم',
+    'أمس',
+    'مع',
+    'عن',
+    'إلى',
+    'الى',
+    'كان',
+    'كانت',
+    'تعبتني',
+    'تعبت',
+    'قريبة',
+    'قريب',
+    'is',
+    'was',
+    'and',
+    'in',
+    'on',
+    'at',
+    'near',
+    'the',
+    'a',
+    'an',
+    'to',
+    'for',
+  };
+
+  // ---------------------------------------------------------------------------
+  // Self-harm (D13 — never block a call for help)
+  // ---------------------------------------------------------------------------
+
+  static final RegExp _selfHarm = RegExp(
+    r'(?:ننهي|أنهي|انهي|أقتل|اقتل|أذبح|اذبح)\s+(?:حياتي|نفسي)'
+    r'|(?:الانتحار|انتحار|أنتحر|انتحر|إيذاء\s+النفس|أذي\s+نفسي)'
+    r'|kill\s+myself|end\s+my\s+life|take\s+my\s+life|suicide'
+    r'|self[-\s]?harm|hurt\s+myself',
+    unicode: true,
+    caseSensitive: false,
+  );
+
+  // ---------------------------------------------------------------------------
+  // Detection helpers
+  // ---------------------------------------------------------------------------
+
+  static List<Finding> _healthFindings(String text) => _matches(
+    text,
+    _health,
+    code: 'HEALTH',
+    label: 'Health information',
+    tier: GuardTier.t2,
+  );
+
+  static List<Finding> _selfHarmFindings(String text) => _matches(
+    text,
+    _selfHarm,
+    code: 'SELF_HARM',
+    label: 'Self-harm signal',
+    tier: GuardTier.t4,
+    redact: false,
+  );
+
+  static List<Finding> _persons(String text) {
+    final findings = <Finding>[];
+    for (final match in _kinship.allMatches(text)) {
+      final start = match.start;
+      var end = match.end;
+      final extended = _extendName(text, end);
+      if (extended > end) {
+        end = extended;
+      }
+
+      final sentenceStart = _sentenceStart(text, start);
+      final sentenceEnd = _sentenceEnd(text, end);
+      final context = text.substring(sentenceStart, sentenceEnd);
+      final aboutPrivateState =
+          extended > match.end || _privateState.hasMatch(context);
+
+      findings.add(
+        Finding(
+          code: aboutPrivateState ? 'PERSON_NAMED' : 'PERSON_GENERIC',
+          label: 'Person',
+          start: start,
+          end: end,
+          tier: aboutPrivateState ? GuardTier.t3 : GuardTier.t4,
+        ),
+      );
+    }
+    return findings;
+  }
+
+  static List<Finding> _locations(String text) {
+    final findings = <Finding>[
+      ..._matches(
+        text,
+        _gazetteer,
+        code: 'LOCATION',
+        label: 'Location',
+        tier: GuardTier.t3,
+      ),
+    ];
+
+    for (final match in _placeMarker.allMatches(text)) {
+      // A gazetteer hit already covers this position.
+      if (findings.any(
+        (finding) => finding.start <= match.start && finding.end >= match.end,
+      )) {
+        continue;
+      }
+      final end = _extendPlace(text, match.end);
+      findings.add(
+        Finding(
+          code: 'LOCATION',
+          label: 'Location',
+          start: match.start,
+          end: end > match.end ? end : match.end,
+          tier: GuardTier.t3,
+        ),
+      );
+    }
+    return findings;
+  }
+
+  static List<Finding> _matches(
+    String text,
+    RegExp pattern, {
+    required String code,
+    required String label,
+    required GuardTier tier,
+    bool redact = true,
+  }) {
+    return pattern
+        .allMatches(text)
+        .map(
+          (match) => Finding(
+            code: code,
+            label: label,
+            start: match.start,
+            end: match.end,
+            tier: tier,
+            redact: redact,
+          ),
+        )
+        .toList(growable: false);
+  }
+
+  /// Extends a kinship term over the name that follows it, if it looks like a
+  /// name rather than a verb or a particle.
+  static int _extendName(String text, int end) {
+    var cursor = end;
+    while (cursor < text.length && _isSpace(text.codeUnitAt(cursor))) {
+      cursor++;
+    }
+    final start = cursor;
+    while (cursor < text.length && _isNameChar(text.codeUnitAt(cursor))) {
+      cursor++;
+    }
+    if (cursor == start) return end;
+    final candidate = text.substring(start, cursor);
+    if (candidate.length < 2) return end;
+    if (_nameStops.contains(candidate.toLowerCase())) return end;
+    return cursor;
+  }
+
+  /// Extends a place marker over up to two following words.
+  static int _extendPlace(String text, int end) {
+    var cursor = end;
+    var words = 0;
+    while (words < 2) {
+      var i = cursor;
+      while (i < text.length && _isSpace(text.codeUnitAt(i))) {
+        i++;
+      }
+      final start = i;
+      while (i < text.length && _isNameChar(text.codeUnitAt(i))) {
+        i++;
+      }
+      if (i == start) break;
+      final word = text.substring(start, i);
+      if (word.length < 2) break;
+      if (_placeStops.contains(word.toLowerCase())) break;
+      cursor = i;
+      words++;
+    }
+    return cursor;
+  }
+
+  static int _sentenceStart(String text, int position) {
+    for (var i = position - 1; i >= 0; i--) {
+      if (_isSentenceBreak(text.codeUnitAt(i))) return i + 1;
+    }
+    return 0;
+  }
+
+  static int _sentenceEnd(String text, int position) {
+    for (var i = position; i < text.length; i++) {
+      if (_isSentenceBreak(text.codeUnitAt(i))) return i;
+    }
+    return text.length;
+  }
+
+  static bool _isSentenceBreak(int unit) =>
+      unit == 0x2E || // .
+      unit == 0x21 || // !
+      unit == 0x3F || // ?
+      unit == 0x0A || // newline
+      unit == 0x061F || // Arabic question mark ؟
+      unit == 0x06D4; // Arabic full stop ۔
+
+  static bool _isSpace(int unit) =>
+      unit == 0x20 || unit == 0x09 || unit == 0x0A || unit == 0x0D;
+
+  static bool _isNameChar(int unit) {
+    if (unit >= 0x41 && unit <= 0x5A) return true; // A-Z
+    if (unit >= 0x61 && unit <= 0x7A) return true; // a-z
+    if (unit >= 0x0621 && unit <= 0x064A) return true; // Arabic letters
+    if (unit >= 0x066E && unit <= 0x06D3) return true; // Arabic extensions
+    if (unit == 0x27 || unit == 0x2D) return true; // ' and -
+    return false;
+  }
+
+  static GuardTier _tierOf(List<Finding> findings) {
+    var tier = GuardTier.t4;
+    for (final finding in findings) {
+      if (finding.code == 'SELF_HARM') continue;
+      tier = tier.mostSevere(finding.tier);
+    }
+    return tier;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Regex construction
+  // ---------------------------------------------------------------------------
+
+  /// Arabic proclitics that can precede a word without changing its meaning
+  /// for our purposes.
+  static const List<String> _arabicPrefixes = <String>[
+    '',
+    'ال',
+    'وال',
+    'بال',
+    'فال',
+    'كال',
+    'لل',
+    'و',
+    'ب',
+    'ف',
+    'ل',
+  ];
+
+  /// Matches an Arabic word with optional proclitics (`ال`, `و`, `ب`, `ل`, …).
+  ///
+  /// The proclitic is part of the match, so the masked span keeps the whole
+  /// written word: "والسكري" becomes one token rather than a dangling "و".
+  static RegExp _arabicAware(List<String> words) {
+    final expanded = <String>{};
+    for (final word in words) {
+      for (final prefix in _arabicPrefixes) {
+        expanded.add('$prefix$word');
+      }
+    }
+    return _alternation(expanded, unicode: true);
+  }
+
+  static RegExp _plain(List<String> words, {bool arabicPrefixes = false}) {
+    return _alternation(
+      arabicPrefixes ? _withArabicPrefixes(words) : words,
+      unicode: true,
+    );
+  }
+
+  static Set<String> _withArabicPrefixes(List<String> words) {
+    final expanded = <String>{};
+    for (final word in words) {
+      for (final prefix in _arabicPrefixes) {
+        expanded.add('$prefix$word');
+      }
+    }
+    return expanded;
+  }
+
+  /// Builds a word-bounded alternation, longest alternative first.
+  static RegExp _alternation(Iterable<String> words, {required bool unicode}) {
+    final sorted = words.toList()..sort((a, b) => b.length.compareTo(a.length));
+    return RegExp(
+      '(?<![\\p{L}\\p{N}])(${sorted.map(RegExp.escape).join('|')})'
+      '(?![\\p{L}\\p{N}])',
+      unicode: unicode,
+      caseSensitive: false,
+    );
+  }
+
+  /// Combines several regexes into one `a|b` pattern (each already bounded).
+  static RegExp _combine(List<RegExp> patterns) {
+    return RegExp(
+      patterns.map((pattern) => '(?:${pattern.pattern})').join('|'),
+      unicode: true,
+      caseSensitive: false,
+    );
+  }
+
+  static RegExp _buildKinship() {
+    final arabic = _kinshipArabic.map(RegExp.escape).join('|');
+    const english =
+        r'my\s+(?:sister|brother|mother|father|wife|husband|son|daughter|'
+        r'friend|aunt|uncle|grandmother|grandfather|girlfriend|boyfriend|'
+        r'partner|cousin|boss|colleague)';
+    return RegExp(
+      '(?<![\\p{L}\\p{N}])($arabic|$english)(?![\\p{L}\\p{N}])',
+      unicode: true,
+      caseSensitive: false,
+    );
+  }
+}
+
+/// The ingress default: the deterministic sanitizers already ran, and no
+/// content model is loaded. It never invents an unsafe verdict.
+class RulesOnlyIngressClassifier implements IngressClassifier {
+  const RulesOnlyIngressClassifier();
+
+  @override
+  Future<IngressClassification> classify(String text) async =>
+      IngressClassification.safe;
+}
