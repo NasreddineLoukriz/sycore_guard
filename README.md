@@ -50,6 +50,14 @@ If you already own an `InferenceModel`, use the explicit form:
 ```dart
 final model = await FlutterEdgeAi.getActiveModel(maxTokens: 1024);
 final chat = await model.openChat(modelType: ModelType.general);
+// Keep the host's own progress, backend or retry wiring, and still get
+// `chat()`, `check()` and `rehydrate()` from the one-call surface:
+final guard = OnDeviceGuard.fromChat(chat);
+```
+
+The bare seam is still there when you do not want the model at all:
+
+```dart
 final guard = SycoreGuard(classifier: GuardModelClassifier(chat: chat));
 ```
 
@@ -75,7 +83,7 @@ final guard = SycoreGuard(classifier: GuardModelClassifier(chat: chat));
 ## Tests
 
 ```bash
-flutter test        # 116 tests, no model weights needed
+flutter test        # 119 tests, no model weights needed
 ```
 
 The model stage is exercised through a scripted fake session; the rules,

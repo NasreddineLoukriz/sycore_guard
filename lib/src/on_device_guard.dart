@@ -46,6 +46,20 @@ class OnDeviceGuard {
   /// smaller, cap inside [GuardService].
   static const int defaultReplyMaxTokens = 256;
 
+  /// Wires the guard to a chat the host already owns.
+  ///
+  /// Use this instead of [open] when the host controls the session — for
+  /// example to show install progress, pick the backend, or rebuild the
+  /// conversation after a failure — while still getting the one-call
+  /// [chat], [check] and [rehydrate] surface.
+  static OnDeviceGuard fromChat(
+    InferenceChat chat, {
+    GuardPolicy policy = GuardPolicy.standard,
+  }) => OnDeviceGuard._(
+    chat,
+    SycoreGuard(policy: policy, classifier: GuardModelClassifier(chat: chat)),
+  );
+
   /// Opens the active on-device model and wires the guard to it.
   ///
   /// [contextWindow] is the model's context size (`.litertlm` needs at least
@@ -68,13 +82,7 @@ class OnDeviceGuard {
       maxOutputTokens: replyMaxTokens,
     );
 
-    return OnDeviceGuard._(
-      chat,
-      SycoreGuard(
-        policy: policy,
-        classifier: GuardModelClassifier(chat: chat),
-      ),
-    );
+    return fromChat(chat, policy: policy);
   }
 
   /// Egress check → on-device model → ingress check → local rehydration.
