@@ -83,7 +83,7 @@ final guard = SycoreGuard(classifier: GuardModelClassifier(chat: chat));
 ## Tests
 
 ```bash
-flutter test        # 119 tests, no model weights needed
+flutter test        # 150 tests, no model weights needed
 ```
 
 The model stage is exercised through a scripted fake session; the rules,

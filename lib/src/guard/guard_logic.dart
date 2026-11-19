@@ -116,7 +116,7 @@ class SensitiveDataScanner {
     r'(password|passcode|pass\s?phrase|secret\s+(?:key|phrase|code)|'
     r'api[\s_-]?key|access[\s_-]?token|private[\s_-]?key|seed\s?phrase|'
     r'one[\s-]?time\s?(?:code|password)|'
-    r'\botp\b|pin\s?(?:code|number)|كلمة\s+(?:المرور|السر)|الرمز\s+السري|'
+    r'\botp\b|\bpin\b|كلمة\s+(?:المرور|السر)|الرمز\s+السري|'
     r'العبارة\s+السرية|مفتاح\s+سري|رمز\s+التحقق|'
     r'الباسورد|باسورد|باسوورد|mot\s+de\s+passe|mot\s+de\s+pass)',
     caseSensitive: false,
@@ -139,6 +139,9 @@ class SensitiveDataScanner {
   /// yesterday" hides nothing.
   static final RegExp _valueAfterKeyword = RegExp(
     r'^\s*(?:(?:number|no\.?|code|رقم|الرقم)\s+)?'
+    // The Darija possessive sits between the keyword and the verb
+    // ("كلمة السر تاعي هي …"); it belongs to the keyword phrase, not the value.
+    r'(?:(?:تاعي|تاعك|تاعو|ديالي|ديالك)\s*)?'
     r'(?:is|are|was|were|هي|هو|=|:)\s*([^\s,;:]+)',
     caseSensitive: false,
     unicode: true,

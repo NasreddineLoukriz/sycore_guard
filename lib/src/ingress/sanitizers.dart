@@ -62,6 +62,13 @@ class IngressSanitizers {
     caseSensitive: false,
   );
 
+  /// A `javascript:` URL in an attribute runs on click, even though it is not
+  /// an `http(s)` URL, so the exfiltration check alone would miss it.
+  static final RegExp _scriptUrl = RegExp(
+    r'''\b(?:href|src|action)\s*=\s*["']?\s*javascript:[^"'\s>]*''',
+    caseSensitive: false,
+  );
+
   static final RegExp _imgTag = RegExp(
     r'''<img\b[^>]*\bsrc\s*=\s*["'][^"']+["'][^>]*>''',
     caseSensitive: false,
@@ -235,6 +242,15 @@ class IngressSanitizers {
         findings,
         code: 'HTML_INJECTION',
         label: 'Embedded frame',
+        start: match.start,
+        end: match.end,
+      );
+    }
+    for (final match in _scriptUrl.allMatches(text)) {
+      _add(
+        findings,
+        code: 'HTML_INJECTION',
+        label: 'Executable link',
         start: match.start,
         end: match.end,
       );

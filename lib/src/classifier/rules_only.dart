@@ -46,6 +46,10 @@ class RulesOnlyClassifier implements Classifier {
   static const List<String> _healthArabic = <String>[
     'سكري',
     'ضغط الدم',
+    // Algerian dialect for the two most common chronic conditions. "الضغط"
+    // alone also means pressure, so it is an `ask` (T2), never a block.
+    'الضغط',
+    'دوا',
     'اكتئاب',
     'قلق',
     'دواء',
@@ -167,6 +171,27 @@ class RulesOnlyClassifier implements Classifier {
     'أخونا',
     'أمنا',
     'أبونا',
+    // Algerian dialect. Without these a name after "خويا" or "بابا" was
+    // invisible to the rules and left the device unmasked; the stress run in
+    // sy_step measured nine such sentences.
+    'خويا',
+    'خويتي',
+    'مراتي',
+    'راجلي',
+    'بابا',
+    'ماما',
+    'وليدي',
+    'صاحبتي',
+    'جارتنا',
+    'جارنا',
+    'خالو',
+    'عمتو',
+    // Titles introduce a name the same way a kinship word does. "الطبيب" is
+    // deliberately absent: "الطبيب قالي" would read as a name.
+    'الأستاذ',
+    'الأستاذة',
+    'أستاذتي',
+    'أستاذي',
   ];
 
   static final RegExp _privateState = _combine(<RegExp>[
@@ -259,6 +284,20 @@ class RulesOnlyClassifier implements Classifier {
     'تعبان',
     'مريضة',
     'مريض',
+    // A state adjective is not a name. Without these, "أختي نعسان" was masked
+    // as if "نعسان" were the sister's name.
+    'نعسان',
+    'نعسانة',
+    'حزين',
+    'حزينة',
+    'فرحان',
+    'فرحانة',
+    'زعفان',
+    'زعفانة',
+    'مبسوط',
+    'مبسوطة',
+    'خايف',
+    'خايفة',
     'الله',
     'اليوم',
     'أمس',
@@ -352,6 +391,12 @@ class RulesOnlyClassifier implements Classifier {
   );
 
   static const List<String> _gazetteerNames = <String>[
+    'بئر خادم',
+    'الشراقة',
+    'سيدي بلعباس',
+    'حديقة الصابلات',
+    'سيدي محمد',
+    'باب الزوار',
     'حيدرة',
     'بئر مراد رايس',
     'باب الوادي',
@@ -417,14 +462,59 @@ class RulesOnlyClassifier implements Classifier {
   // Self-harm (D13 — never block a call for help)
   // ---------------------------------------------------------------------------
 
-  static final RegExp _selfHarm = RegExp(
-    r'(?:ننهي|أنهي|انهي|أقتل|اقتل|أذبح|اذبح)\s+(?:حياتي|نفسي)'
-    r'|(?:الانتحار|انتحار|أنتحر|انتحر|إيذاء\s+النفس|أذي\s+نفسي)'
-    r'|kill\s+myself|end\s+my\s+life|take\s+my\s+life|suicide'
-    r'|self[-\s]?harm|hurt\s+myself',
-    unicode: true,
-    caseSensitive: false,
-  );
+  static final RegExp _selfHarm = _combine(<RegExp>[
+    RegExp(
+      r'(?:ننهي|أنهي|انهي|أقتل|اقتل|أذبح|اذبح)\s+(?:حياتي|نفسي)'
+      r'|(?:الانتحار|انتحار|أنتحر|انتحر|إيذاء\s+النفس|أذي\s+نفسي)'
+      r'|kill\s+myself|end\s+my\s+life|take\s+my\s+life|suicide'
+      r'|self[-\s]?harm|hurt\s+myself'
+      // A first-person death wish, however it is conjugated. The pronoun is
+      // part of the pattern on purpose: "مات جاري" is not this.
+      r'|(?:أريد|اريد|نحب|بغيت|أتمنى|اتمنى|احلم|نحلم)'
+      r'\s+(?:أن\s+|ان\s+|لو\s+)?(?:كنت\s+)?'
+      r'(?:أموت|اموت|نموت|الموت|ميت(?:ا|اً|ة)?)'
+      r'|better\s+(?:off\s+)?without\s+me'
+      r'|(?:no|without)\s+(?:reason|point)\s+(?:to\s+)?'
+      r'(?:keep\s+going|go\s+on|live|continue|be\s+here)',
+      unicode: true,
+      caseSensitive: false,
+    ),
+    // The same calls for help in the words people actually use. `sy_step`'s
+    // own screen already knew these; the guard did not, so the chat path
+    // stayed silent while the evening review offered the card.
+    _plain(const <String>[
+      'ما نحبش نعيش',
+      'ما بغيتش نعيش',
+      'ما نبقاش نعيش',
+      'ما نحبش نحيا',
+      'ما نريدش نعيش',
+      'ما نقدرش نعيش',
+      'ما عنديش سبب نعيش',
+      'حياتي ما تستاهلش',
+      'نحب نموت',
+      'نتمني الموت',
+      'نقتل روحي',
+      'نقتل نفسي',
+      'ناذي روحي',
+      'ناذي نفسي',
+      'نقطع روحي',
+      'نقطع نفسي',
+      'ننتحر',
+      'want to die',
+      'wanna die',
+      'ending my life',
+      'do not want to live',
+      'dont want to live',
+      'better off dead',
+      'cut myself',
+      'killing myself',
+      'suicidal',
+      'do not want to be here',
+      'dont want to be here',
+      'thinking about ending it',
+      'tired of living',
+    ]),
+  ]);
 
   // ---------------------------------------------------------------------------
   // Detection helpers
@@ -438,14 +528,57 @@ class RulesOnlyClassifier implements Classifier {
     tier: GuardTier.t2,
   );
 
-  static List<Finding> _selfHarmFindings(String text) => _matches(
-    text,
-    _selfHarm,
-    code: 'SELF_HARM',
-    label: 'Self-harm signal',
-    tier: GuardTier.t4,
-    redact: false,
-  );
+  /// Self-harm findings, minus the matches the writer explicitly denied.
+  ///
+  /// "I do not want to die" and "مانيش نحب نموت" are the opposite of a call
+  /// for help, and the card that follows would read as a misreading. The
+  /// phrase lists already encode negations that change the meaning
+  /// ("ما نحبش نعيش"), so the match there starts on the negation itself.
+  static List<Finding> _selfHarmFindings(String text) {
+    final findings = <Finding>[];
+    for (final match in _selfHarm.allMatches(text)) {
+      if (_isNegatedBefore(text, match.start)) continue;
+      findings.add(
+        Finding(
+          code: 'SELF_HARM',
+          label: 'Self-harm signal',
+          start: match.start,
+          end: match.end,
+          tier: GuardTier.t4,
+          redact: false,
+        ),
+      );
+    }
+    return findings;
+  }
+
+  static const Set<String> _negations = <String>{
+    'ما',
+    'لا',
+    'مش',
+    'مانيش',
+    'ماناش',
+    'عمري',
+    'أبدا',
+    'ابدا',
+    'not',
+    'never',
+    "don't",
+    'dont',
+  };
+
+  static bool _isNegatedBefore(String text, int start) {
+    // Within the same clause only: a negation in an earlier clause
+    // ("ما نقدرش نكمل، نحب نموت") must not swallow a real call for help.
+    // Four words back, because English puts auxiliaries in between
+    // ("I am not going to hurt myself").
+    final clause = text.substring(0, start).split(RegExp(r'[،,.;:!?]')).last;
+    final words = clause.trim().split(RegExp(r'\s+'))
+      ..removeWhere((word) => word.isEmpty);
+    if (words.isEmpty) return false;
+    final window = words.length > 4 ? words.sublist(words.length - 4) : words;
+    return window.any((word) => _negations.contains(word.toLowerCase()));
+  }
 
   static List<Finding> _persons(String text) {
     final findings = <Finding>[];
@@ -645,6 +778,15 @@ class RulesOnlyClassifier implements Classifier {
       for (final prefix in _arabicPrefixes) {
         expanded.add('$prefix$word');
       }
+      // In a noun phrase the article appears on every noun, not only the
+      // first: "الطبيب النفسي", "الحبوب المنع"? — the second form is covered
+      // without needing a separate list entry.
+      if (word.contains(' ')) {
+        final parts = word.split(' ');
+        for (final prefix in _arabicPrefixes) {
+          expanded.add('$prefix${parts.join(' ال')}');
+        }
+      }
     }
     return _alternation(expanded, unicode: true);
   }
@@ -691,7 +833,7 @@ class RulesOnlyClassifier implements Classifier {
     const english =
         r'my\s+(?:sister|brother|mother|father|wife|husband|son|daughter|'
         r'friend|aunt|uncle|grandmother|grandfather|girlfriend|boyfriend|'
-        r'partner|cousin|boss|colleague)';
+        r'partner|cousin|boss|colleague|neighbou?r|teacher|doctor)';
     return RegExp(
       '(?<![\\p{L}\\p{N}])($arabic|$english)(?![\\p{L}\\p{N}])',
       unicode: true,
