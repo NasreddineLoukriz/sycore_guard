@@ -56,6 +56,21 @@ class GuardService {
     final ruleDecision = evaluateRules(transcript);
     if (ruleDecision.isBlocked) return ruleDecision;
 
+    return _evaluateModelOnly(transcript: transcript, chat: chat);
+  }
+
+  /// Model-only evaluation: skips the deterministic rules because the caller
+  /// (the egress pipeline) has already run them. Use this to avoid running
+  /// the same rules twice (A35).
+  Future<ModelVerdict> evaluateModelOnly({
+    required String transcript,
+    required InferenceChat chat,
+  }) async => _evaluateModelOnly(transcript: transcript, chat: chat);
+
+  Future<ModelVerdict> _evaluateModelOnly({
+    required String transcript,
+    required InferenceChat chat,
+  }) async {
     final prompt = buildPrompt(transcript);
 
     try {

@@ -12,6 +12,8 @@ class Classification {
     this.confidence = 1.0,
     this.isFailClosed = false,
     this.decidedBy = 'rules',
+    this.intent,
+    this.intentConfidence = 0.0,
   });
 
   /// Nothing sensitive was found.
@@ -29,6 +31,16 @@ class Classification {
 
   /// `rules`, `model`, `model-uncertain`, `model-error`.
   final String decidedBy;
+
+  /// The intent the classifier inferred in the same structured call (A9/A39).
+  ///
+  /// `null` when the classifier did not infer one. A host-declared
+  /// [GuardContext.intent] always wins over this value.
+  final GuardIntent? intent;
+
+  /// The classifier's confidence in [intent], 0..1. The arbiter only treats a
+  /// model intent as declared at or above its threshold (A17.2).
+  final double intentConfidence;
 
   bool get hasFindings => findings.isNotEmpty;
 

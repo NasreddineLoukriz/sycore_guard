@@ -2,18 +2,58 @@ import 'types.dart';
 
 /// Optional context for a check.
 ///
-/// It is metadata only: the guard does not use it to make a decision today.
-/// It is accepted now so a future signed policy can scope rules per
-/// project/tenant without changing the public API.
+/// It is metadata plus decision inputs:
+///
+/// * [intent] is per-call (A3): the host passes it with every `check`. It
+///   never lives on the guard object.
+/// * [consent] closes the ask→approve→send loop (A23): after an `ask` decision
+///   and user approval, the host retries the same check with a consent, and the
+///   arbiter may turn the action into `allow`.
 class GuardContext {
-  const GuardContext({this.projectId, this.userId, this.locale});
+  const GuardContext({
+    this.projectId,
+    this.userId,
+    this.locale,
+    this.intent,
+    this.consent,
+  });
 
   final String? projectId;
   final String? userId;
   final String? locale;
+
+  /// What the user is trying to do with this message, declared by the host.
+  /// Per call; never a guard-level property (A3). The LLM may also infer it
+  /// in the same structured call (A9/A39).
+  final GuardIntent? intent;
+
+  /// User consent given after an `ask`, so the same check can be retried and
+  /// closed (A23). Null means no consent has been granted yet.
+  final Consent? consent;
+
+  /// Returns a copy with [intent] set (host-declared intent).
+  GuardContext withIntent(GuardIntent intent) => GuardContext(
+    projectId: projectId,
+    userId: userId,
+    locale: locale,
+    intent: intent,
+    consent: consent,
+  );
+
+  /// Returns a copy with [consent] set (user approved an `ask`).
+  GuardContext withConsent(Consent consent) => GuardContext(
+    projectId: projectId,
+    userId: userId,
+    locale: locale,
+    intent: intent,
+    consent: consent,
+  );
 }
 
 /// The outcome of one guard check.
+///
+/// `reason` is English diagnostics only. The machine-readable decision lives in
+/// [reasonCode] (A2/A14).
 class GuardDecision {
   const GuardDecision({
     required this.direction,
@@ -25,6 +65,9 @@ class GuardDecision {
     this.maskingMap = const MaskingMap.empty(),
     this.isFailClosed = false,
     this.supportResources = false,
+    this.reasonCode = GuardReason.none,
+    this.intent,
+    this.hostAllowed = false,
   });
 
   final GuardDirection direction;
@@ -39,10 +82,12 @@ class GuardDecision {
   ///   the values replaced by `X` runs or tokens, safe to show.
   final String transformedText;
 
-  /// Why this action was chosen. Never contains a raw secret value.
+  /// Why this action was chosen. English diagnostics only; never contains a
+  /// raw secret value (A2).
   final String reason;
 
-  /// `rules`, `model`, `model-uncertain`, `model-error`, `classifier-error`.
+  /// `rules`, `model`, `model-uncertain`, `model-error`, `classifier-error`,
+  /// `arbiter:host-intent`, `arbiter:llm-intent`, `arbiter:cue`, `verifier`.
   final String decidedBy;
 
   final List<Finding> findings;
@@ -60,6 +105,18 @@ class GuardDecision {
   /// the host should show local support resources (D13).
   final bool supportResources;
 
+  /// The machine-readable reason for this decision (A2/A14). The host renders
+  /// its own localised message from this code; [reason] is diagnostics only.
+  final GuardReason reasonCode;
+
+  /// The intent used for this decision, whether declared by the host or
+  /// inferred by the model (A9/A14).
+  final GuardIntent? intent;
+
+  /// True when the host declared (via consent) that the contextual values may
+  /// be sent unmasked (A23).
+  final bool hostAllowed;
+
   bool get isBlocked => action == GuardAction.block;
   bool get isAllowed => action == GuardAction.allow;
   bool get needsConfirmation => action == GuardAction.ask;
@@ -75,5 +132,6 @@ class GuardDecision {
   @override
   String toString() =>
       'GuardDecision(${direction.name}, ${action.name}, '
-      'decidedBy: $decidedBy, findings: ${findings.length})';
+      'decidedBy: $decidedBy, reasonCode: $reasonCode, '
+      'findings: ${findings.length})';
 }

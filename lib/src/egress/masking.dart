@@ -18,6 +18,11 @@ class MaskingResult {
 /// for a small model, stable across a conversation, and readable by a human
 /// reviewing the "this will be sent" screen (D12).
 ///
+/// Token stability across a conversation (A32): pass the previous
+/// [MaskingMap] as [previous] so counters continue where they left off and the
+/// same value always gets the same token. Without [previous], counters start
+/// at 1 for this call only.
+///
 /// Two protections are built in:
 ///
 /// 1. **Token injection.** A user (or a document quoted in the prompt) can
@@ -58,7 +63,16 @@ class Pseudonymizer {
   }
 
   /// Replaces every redactable [findings] span in [text] with a token.
-  MaskingResult pseudonymize(String text, List<Finding> findings) {
+  ///
+  /// If [previous] is supplied (the [MaskingMap] from an earlier check in the
+  /// same conversation), existing token→value mappings are reused and counters
+  /// continue from where they left off, so the same value always receives the
+  /// same token across turns (A32).
+  MaskingResult pseudonymize(
+    String text,
+    List<Finding> findings, {
+    MaskingMap? previous,
+  }) {
     if (text.isEmpty) {
       return const MaskingResult(text: '', maskingMap: MaskingMap.empty());
     }
@@ -72,8 +86,22 @@ class Pseudonymizer {
     }
 
     final entries = <String, String>{};
+    if (previous != null) {
+      entries.addAll(previous.entries);
+    }
     final tokenByValue = <String, String>{};
+    // Rebuild the reverse map: value → token, so repeated values reuse tokens.
+    for (final entry in entries.entries) {
+      tokenByValue[entry.value] = entry.key;
+    }
     final counters = <String, int>{};
+    // Initialise counters from existing entries so numbering continues.
+    for (final token in entries.keys) {
+      final code = _tokenCodeFromToken(token);
+      final index = _indexFromToken(token);
+      final current = counters[code] ?? 0;
+      if (index > current) counters[code] = index;
+    }
     final buffer = StringBuffer();
     var cursor = 0;
 
@@ -123,9 +151,29 @@ class Pseudonymizer {
     return switch (findingCode) {
       'LOCATION' => 'LOCATION',
       'HEALTH' => 'HEALTH',
+      'CONTACT' => 'CONTACT',
+      'DATE_OF_BIRTH' => 'DOB',
+      'IP_ADDRESS' => 'IP',
       'ORG' => 'ORG',
       _ => 'SENSITIVE',
     };
+  }
+
+  /// Extracts the code prefix from a token like `[PERSON_1]`.
+  static String _tokenCodeFromToken(String token) {
+    final inner = token.substring(1, token.length - 1); // strip [ ]
+    final underscore = inner.indexOf('_');
+    if (underscore < 0) return 'SENSITIVE';
+    return inner.substring(0, underscore);
+  }
+
+  /// Extracts the index from a token like `[PERSON_1]`.
+  static int _indexFromToken(String token) {
+    final inner = token.substring(1, token.length - 1);
+    final underscore = inner.lastIndexOf('_');
+    if (underscore < 0) return 0;
+    final suffix = inner.substring(underscore + 1);
+    return int.tryParse(suffix) ?? 0;
   }
 
   /// Sorts and merges overlapping spans. The most severe code wins.

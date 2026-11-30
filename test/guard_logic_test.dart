@@ -15,14 +15,8 @@ void main() {
 
     test('detects French and Darija credential forms', () {
       final scanner = const SensitiveDataScanner();
-      expect(
-        scanner.detectSpans('mot de passe: hunter2'),
-        isNotEmpty,
-      );
-      expect(
-        scanner.detectSpans('الباسورد تاعي: hunter2'),
-        isNotEmpty,
-      );
+      expect(scanner.detectSpans('mot de passe: hunter2'), isNotEmpty);
+      expect(scanner.detectSpans('الباسورد تاعي: hunter2'), isNotEmpty);
     });
 
     test('detects phone numbers', () {
@@ -112,10 +106,7 @@ void main() {
 
   group('SensitiveDataScanner.redact', () {
     test('masks an Arabic phone number and keeps the rest readable', () {
-      expect(
-        scanner.redact('رقم هاتفي 06631233'),
-        'رقم هاتفي XXXXXXXX',
-      );
+      expect(scanner.redact('رقم هاتفي 06631233'), 'رقم هاتفي XXXXXXXX');
       expect(
         scanner.redact('رقم هاتفي ٠٦٦٣١٢٣٣'),
         'رقم هاتفي XXXXXXXX',
@@ -143,10 +134,7 @@ void main() {
         scanner.redact('The password is hunter2.'),
         'The password is XXXXXXX.',
       );
-      expect(
-        scanner.redact('كلمة المرور هي 1234'),
-        'كلمة المرور هي XXXX',
-      );
+      expect(scanner.redact('كلمة المرور هي 1234'), 'كلمة المرور هي XXXX');
       // A keyword without a value hides nothing: the word is not the secret.
       expect(
         scanner.redact('I forgot my password yesterday'),
@@ -159,10 +147,7 @@ void main() {
         scanner.redact('My passport number is A1234567.'),
         'My passport number is XXXXXXXX.',
       );
-      expect(
-        scanner.redact('SSN 123-45-6789'),
-        'SSN ${'X' * 11}',
-      );
+      expect(scanner.redact('SSN 123-45-6789'), 'SSN ${'X' * 11}');
     });
 
     test('leaves benign text untouched', () {
@@ -303,14 +288,17 @@ void main() {
   });
 
   group('GuardService prompt', () {
-    test('asks one plain question and keeps the transcript on its own line', () {
-      final prompt = GuardService.buildPrompt('hello\nthere');
-      expect(prompt, startsWith(GuardService.question));
-      expect(prompt, endsWith('Text: hello there'));
-      expect(prompt, contains('TAG: exact text'));
-      expect(prompt, contains('SAFE'));
-      expect(prompt, isNot(contains('BLOCKED')));
-    });
+    test(
+      'asks one plain question and keeps the transcript on its own line',
+      () {
+        final prompt = GuardService.buildPrompt('hello\nthere');
+        expect(prompt, startsWith(GuardService.question));
+        expect(prompt, endsWith('Text: hello there'));
+        expect(prompt, contains('TAG: exact text'));
+        expect(prompt, contains('SAFE'));
+        expect(prompt, isNot(contains('BLOCKED')));
+      },
+    );
 
     test('caps the transcript length', () {
       final prompt = GuardService.buildPrompt('a' * 5000);

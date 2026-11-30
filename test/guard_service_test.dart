@@ -125,19 +125,14 @@ void main() {
           'card, password).',
     ]);
 
-    final decision = await service.evaluate(
-      transcript: 'hello',
-      chat: chat,
-    );
+    final decision = await service.evaluate(transcript: 'hello', chat: chat);
 
     expect(decision.isBlocked, isFalse);
     expect(decision.decidedBy, 'model');
   });
 
   test('a chatty detection blocks', () async {
-    final chat = await fakeChat([
-      'It contains personal data (card number).',
-    ]);
+    final chat = await fakeChat(['It contains personal data (card number).']);
 
     final decision = await service.evaluate(
       transcript: 'the quick brown fox',
@@ -149,9 +144,7 @@ void main() {
   });
 
   test('a rambling reply with no verdict fails closed as uncertain', () async {
-    final chat = await fakeChat([
-      'The text',
-    ]);
+    final chat = await fakeChat(['The text']);
 
     final decision = await service.evaluate(
       transcript: 'the quick brown fox',

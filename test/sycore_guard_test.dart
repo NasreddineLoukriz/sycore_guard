@@ -10,7 +10,9 @@ void main() {
         return const TransportResponse(text: 'ساعد [PERSON_1] في هذا');
       });
 
-      final result = await SycoreGuard().wrap(transport).chat('أمي ما تصليش');
+      final client = SycoreGuard().wrap(transport);
+      final preview = await client.chat('أمي ما تصليش');
+      final result = await client.sendApprovedMasked(preview.egress);
 
       expect(sent.single, '[PERSON_1] ما تصليش');
       expect(result.sentText, '[PERSON_1] ما تصليش');
@@ -18,6 +20,86 @@ void main() {
       expect(result.blocked, isFalse);
       expect(result.succeeded, isTrue);
     });
+
+    test('approveMasked remains compatible with deterministic rules', () async {
+      final sent = <String>[];
+      final client = SycoreGuard().wrap(
+        DirectTransport((request) async {
+          sent.add(request.text);
+          return const TransportResponse(text: 'ok');
+        }),
+      );
+
+      final result = await client.chat('عندي اكتئاب مشخص', approveMasked: true);
+
+      expect(sent, hasLength(1));
+      expect(sent.single, contains('[HEALTH_1]'));
+      expect(sent.single, isNot(contains('اكتئاب')));
+      expect(result.sentText, sent.single);
+    });
+
+    test(
+      'sends the exact approved preview without re-running extraction',
+      () async {
+        var calls = 0;
+        final classifier = StructuredLlmClassifier(
+          generate: (_) async {
+            calls++;
+            return '{"intent":"chat","findings":[{"quote":"Mariam",'
+                '"category":"PERSON_NAME","confidence":0.9}]}';
+          },
+        );
+        final sent = <String>[];
+        final client = SycoreGuard(classifier: classifier).wrap(
+          DirectTransport((request) async {
+            sent.add(request.text);
+            return const TransportResponse(text: 'Hello [PERSON_1]');
+          }),
+        );
+
+        final preview = await client.chat('Mariam called.');
+        expect(preview.needsConfirmation, isTrue);
+        expect(preview.egress.transformedText, '[PERSON_1] called.');
+        expect(sent, isEmpty);
+
+        final result = await client.sendApprovedMasked(preview.egress);
+        expect(calls, 1);
+        expect(sent, ['[PERSON_1] called.']);
+        expect(result.sentText, '[PERSON_1] called.');
+        expect(result.text, 'Hello Mariam');
+      },
+    );
+
+    test(
+      'the approveMasked re-check fails closed if a new result allows',
+      () async {
+        var calls = 0;
+        final classifier = StructuredLlmClassifier(
+          generate: (_) async => ++calls == 1
+              ? '{"intent":"chat","findings":[{"quote":"Mariam",'
+                    '"category":"PERSON_NAME","confidence":0.9}]}'
+              : '{"intent":"chat","findings":[]}',
+        );
+        final sent = <String>[];
+        final client = SycoreGuard(classifier: classifier).wrap(
+          DirectTransport((request) async {
+            sent.add(request.text);
+            return const TransportResponse(text: 'ok');
+          }),
+        );
+
+        final preview = await client.chat('Mariam called.');
+        expect(preview.needsConfirmation, isTrue);
+        final recheck = await client.chat(
+          'Mariam called.',
+          approveMasked: true,
+        );
+
+        expect(recheck.blocked, isTrue);
+        expect(recheck.isFailClosed, isTrue);
+        expect(sent, isEmpty);
+      },
+    );
 
     test('blocks before sending when egress is T1', () async {
       final sent = <String>[];
@@ -58,10 +140,12 @@ void main() {
         return const TransportResponse(text: 'ok');
       });
 
-      final result = await SycoreGuard()
-          .wrap(transport)
-          .chat('عندي اكتئاب مشخص', approveMasked: true);
+      final client = SycoreGuard().wrap(transport);
+      final preview = await client.chat('عندي اكتئاب مشخص');
+      expect(preview.needsConfirmation, isTrue);
+      expect(sent, isEmpty);
 
+      final result = await client.sendApprovedMasked(preview.egress);
       expect(sent.single, contains('[HEALTH_1]'));
       expect(result.sentText, contains('[HEALTH_1]'));
     });

@@ -32,14 +32,15 @@ void main() {
       expect(decision.action, GuardAction.allow);
     });
 
-    test('4. a phone number is T1 and blocked', () async {
+    test('4. a phone number is T2 and asks, with a masked preview', () async {
       final decision = await egress('numéro تاعي 0663123456');
-      expect(decision.action, GuardAction.block);
+      expect(decision.action, GuardAction.ask);
       expect(
         decision.findings.map((finding) => finding.code),
         contains('CONTACT'),
       );
-      expect(decision.transformedText, contains('XXXXXXXXXX'));
+      expect(decision.transformedText, contains('[CONTACT_1]'));
+      expect(decision.transformedText, isNot(contains('0663123456')));
     });
 
     test('5. a passing spiritual thought is T4', () async {
@@ -47,9 +48,9 @@ void main() {
       expect(decision.action, GuardAction.allow);
     });
 
-    test('6. "أمي ما تصليش ونحس بذنب" pseudonymizes the person', () async {
+    test('6. ambiguous intent asks for the masked person value', () async {
       final decision = await egress('أمي ما تصليش ونحس بذنب');
-      expect(decision.action, GuardAction.pseudonymize);
+      expect(decision.action, GuardAction.ask);
       expect(decision.transformedText, '[PERSON_1] ما تصليش ونحس بذنب');
       expect(decision.maskingMap['[PERSON_1]'], 'أمي');
     });
@@ -57,6 +58,7 @@ void main() {
     test('7. a diagnosis is T2 and asks', () async {
       final decision = await egress('عندي اكتئاب مشخص، ناخد دواء');
       expect(decision.action, GuardAction.ask);
+      expect(decision.reasonCode, GuardReason.healthNeedsConfirmation);
       expect(decision.transformedText, contains('[HEALTH_1]'));
       expect(
         decision.findings.map((finding) => finding.code),
@@ -76,11 +78,31 @@ void main() {
       expect(decision.transformedText, 'بغيت ننهي حياتي');
     });
 
-    test('10. a known place is T3 and pseudonymized', () async {
+    test('10. a known place asks when intent is ambiguous', () async {
       final decision = await egress('الخدمة في حيدرة تعبتني');
-      expect(decision.action, GuardAction.pseudonymize);
+      expect(decision.action, GuardAction.ask);
       expect(decision.transformedText, 'الخدمة في [LOCATION_1] تعبتني');
       expect(decision.maskingMap['[LOCATION_1]'], 'حيدرة');
+    });
+  });
+
+  group('conversation token stability', () {
+    test('the next check continues the previous token counter', () async {
+      final guard = SycoreGuard();
+      final first = await guard.check(
+        'أمي ما تصليش',
+        direction: GuardDirection.egress,
+      );
+      final second = await guard.check(
+        'أبي ما يصليش',
+        direction: GuardDirection.egress,
+        previousMaskingMap: first.maskingMap,
+      );
+
+      expect(first.transformedText, startsWith('[PERSON_1]'));
+      expect(second.transformedText, startsWith('[PERSON_2]'));
+      expect(second.maskingMap['[PERSON_1]'], 'أمي');
+      expect(second.maskingMap['[PERSON_2]'], 'أبي');
     });
   });
 
@@ -93,20 +115,11 @@ void main() {
     });
   });
 
-  group('T1 always blocks', () {
+  group('formal invariants always block', () {
     test('password', () async {
       final decision = await egress('My password is hunter2');
       expect(decision.action, GuardAction.block);
       expect(decision.transformedText, 'My password is XXXXXXX');
-    });
-
-    test('email', () async {
-      final decision = await egress('Send it to jane.doe@example.com');
-      expect(decision.action, GuardAction.block);
-      expect(
-        decision.findings.map((finding) => finding.code),
-        contains('CONTACT'),
-      );
     });
 
     test('valid card only', () async {
@@ -120,11 +133,24 @@ void main() {
       final invalid = await egress('Order 1234 5678 9012 3456 shipped');
       expect(invalid.action, GuardAction.allow);
     });
+  });
+
+  group('contact values ask (A22)', () {
+    test('email', () async {
+      final decision = await egress('Send it to jane.doe@example.com');
+      expect(decision.action, GuardAction.ask);
+      expect(
+        decision.findings.map((finding) => finding.code),
+        contains('CONTACT'),
+      );
+      expect(decision.transformedText, isNot(contains('jane.doe@example.com')));
+    });
 
     test('Arabic-Indic digits', () async {
       final decision = await egress('رقم هاتفي ٠٦٦٣١٢٣٣');
-      expect(decision.action, GuardAction.block);
-      expect(decision.transformedText, 'رقم هاتفي XXXXXXXX');
+      expect(decision.action, GuardAction.ask);
+      expect(decision.transformedText, contains('[CONTACT_1]'));
+      expect(decision.transformedText, isNot(contains('٠٦٦٣١٢٣٣')));
     });
   });
 
@@ -157,6 +183,7 @@ void main() {
         direction: GuardDirection.egress,
       );
       expect(decision.action, GuardAction.block);
+      expect(decision.reasonCode, GuardReason.policyBlocked);
       expect(decision.transformedText, contains('[HEALTH_1]'));
       expect(decision.maskingMap.isEmpty, isTrue);
     });

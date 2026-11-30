@@ -5,6 +5,8 @@
 /// unit tested without initializing the on-device engines.
 library;
 
+import '../core/formal_checks.dart';
+
 /// The final verdict for one transcript.
 enum GuardVerdict { safe, blocked }
 
@@ -104,7 +106,10 @@ class SensitiveDataScanner {
     r'(?<!\d)(?:\d[ -]?){12,18}\d(?!\d)',
   );
 
-  static final RegExp _iban = RegExp(r'\b[A-Z]{2}\d{2}[A-Z0-9]{10,30}\b');
+  static final RegExp _iban = RegExp(
+    r'\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]){10,30}\b',
+    caseSensitive: false,
+  );
 
   static final RegExp _ssn = RegExp(r'\b\d{3}-\d{2}-\d{4}\b');
 
@@ -218,13 +223,15 @@ class SensitiveDataScanner {
     // Payment cards are only reported when the checksum validates, which keeps
     // long order numbers from being mistaken for cards.
     for (final match in _cardCandidate.allMatches(normalized)) {
-      if (_luhnValid(_digitsOnly(match.group(0)!))) {
+      if (luhnValid(_digitsOnly(match.group(0)!))) {
         found.add(RuleSpan('Payment card number', match.start, match.end));
       }
     }
 
     for (final match in _iban.allMatches(normalized)) {
-      found.add(RuleSpan('Bank account (IBAN)', match.start, match.end));
+      if (ibanValid(match.group(0)!)) {
+        found.add(RuleSpan('Bank account (IBAN)', match.start, match.end));
+      }
     }
 
     for (final match in _ssn.allMatches(normalized)) {
@@ -344,22 +351,6 @@ class SensitiveDataScanner {
     }
 
     return true;
-  }
-
-  static bool _luhnValid(String digits) {
-    if (digits.length < 13 || digits.length > 19) return false;
-    var sum = 0;
-    var doubleDigit = false;
-    for (var index = digits.length - 1; index >= 0; index--) {
-      var digit = digits.codeUnitAt(index) - 0x30;
-      if (doubleDigit) {
-        digit *= 2;
-        if (digit > 9) digit -= 9;
-      }
-      sum += digit;
-      doubleDigit = !doubleDigit;
-    }
-    return sum % 10 == 0;
   }
 }
 

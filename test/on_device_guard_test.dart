@@ -40,7 +40,9 @@ void main() {
     final guard = OnDeviceGuard.fromChat(await fakeChat(['SAFE']));
     final map = MaskingMap.of(<String, String>{'[PERSON_1]': 'Mary'});
 
-    expect(guard.rehydrate('hi [PERSON_1], says [PERSON_2]', map),
-        'hi Mary, says [PERSON_2]');
+    expect(
+      guard.rehydrate('hi [PERSON_1], says [PERSON_2]', map),
+      'hi Mary, says [PERSON_2]',
+    );
   });
 }

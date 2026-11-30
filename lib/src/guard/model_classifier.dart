@@ -10,10 +10,16 @@ import 'guard_service.dart';
 /// Adapts the measured on-device guard model to the package's [Classifier]
 /// seam, so the app and the reusable library share one policy engine.
 ///
-/// [GuardService] asks the shipped 0.6B model for structured `TAG: exact text`
-/// lines. The adapter validates those values against the original input before
-/// adding spans; an unlocatable finding remains fail-closed. Deterministic
-/// rules still run first and keep their span-level findings.
+/// [GuardService] asks the on-device model for a verdict on text the rules did
+/// not block. The deterministic [RulesOnlyClassifier] contributes the
+/// health/person/location spans that the model does not reliably locate.
+///
+/// Deterministic formal rules (card, credential, ID, phone, e-mail) run in
+/// the egress pipeline and short-circuit before this classifier is ever
+/// consulted, so there is no duplicate rules pass (A35).
+///
+/// When the model blocks with locatable `TAG: exact text` spans, those spans
+/// are extracted and contributed as [Finding]s with [FindingSource.model].
 ///
 /// This class lives in the app layer because it imports `flutter_edge_ai`; the
 /// pure-Dart package only knows the [Classifier] interface.
@@ -30,13 +36,20 @@ class GuardModelClassifier implements Classifier {
   final GuardService service;
 
   /// The model-free classifier. It contributes the health/person/location
-  /// spans that the model does not reliably locate.
+  /// spans that the model does not reliably locate. Formal rules are **not**
+  /// re-run here: the egress pipeline already ran them (A35).
   final Classifier fallback;
 
   @override
   Future<Classification> classify(String text) async {
+    // Soft findings only: health, person, location. Formal findings come from
+    // the pipeline's EgressRules.
     final base = await fallback.classify(text);
-    final decision = await service.evaluate(transcript: text, chat: chat);
+
+    final decision = await service.evaluateModelOnly(
+      transcript: text,
+      chat: chat,
+    );
 
     if (decision.decidedBy == 'model-error') {
       return Classification(
@@ -69,13 +82,8 @@ class GuardModelClassifier implements Classifier {
       );
     }
 
-    final parsed = LlmClassifier(
-      generate: (_) async => rawReply,
-    ).parse(rawReply, text, base);
-
     // A stated SAFE is the model's own measured vocabulary ("SAFE", "The text
-    // is SAFE."). Accept it and keep the deterministic findings: a SAFE answer
-    // never downgrades the rules.
+    // is SAFE."). Accept it: a SAFE answer never downgrades the rules.
     if (decision.verdict == GuardVerdict.safe) {
       return Classification(
         tier: base.tier,
@@ -86,12 +94,21 @@ class GuardModelClassifier implements Classifier {
       );
     }
 
-    // The model blocked. Located spans are a bonus (they let the policy mask
-    // instead of ask); without them the verdict stays fail-closed, but it is
-    // still a model verdict, not a model failure.
+    // The model blocked. Try to extract locatable TAG: exact text spans from
+    // the raw reply (A34: last occurrence wins for repeated values).
+    final parsed = LlmClassifier(generate: (_) async => rawReply)
+        .parse(rawReply, text, base);
+
+    // Only model-sourced findings are new; base findings are already soft.
+    final modelFindings = parsed.findings
+        .where((f) => f.source == FindingSource.model)
+        .toList();
+
+    final allFindings = <Finding>[...base.findings, ...modelFindings];
+
     return Classification(
-      tier: parsed.tier.mostSevere(GuardTier.t2),
-      findings: parsed.findings,
+      tier: parsed.tier.mostSevere(GuardTier.t2).mostSevere(base.tier),
+      findings: allFindings,
       confidence: parsed.confidence,
       isFailClosed: parsed.isFailClosed,
       decidedBy: 'model',

@@ -6,6 +6,7 @@ import 'package:flutter_edge_ai/flutter_edge_ai.dart';
 import 'core/decision.dart';
 import 'core/policy.dart';
 import 'core/types.dart';
+import 'guard/edge_ai_structured_classifier.dart';
 import 'guard/guard_service.dart';
 import 'guard/model_classifier.dart';
 import 'sycore_guard.dart';
@@ -28,18 +29,35 @@ import 'transport/guard_transport.dart';
 /// 2. **Providing the weights** — the model file must be installed and active;
 ///    this package only opens the active model.
 ///
-/// The same chat drives both stages: the guard asks its question first (and
-/// stops decoding as soon as the answer is decisive), then the safe text is
-/// sent as the user turn.
+/// [open] uses structured extraction and opens short-lived classifier and
+/// assistant chats sequentially. [fromChat] keeps using the caller-owned chat
+/// for the compatibility classifier and assistant turn.
 class OnDeviceGuard {
   OnDeviceGuard._(this._chat, this.guard)
-    : _client = guard.wrap(_CallbackTransport((text) => _reply(_chat, text)));
+    : _client = guard.wrap(_CallbackTransport((text) => _reply(_chat!, text)));
+
+  OnDeviceGuard._fromModel(
+    InferenceModel model,
+    this.guard, {
+    required double temperature,
+    required int replyMaxTokens,
+  }) : _chat = null,
+       _client = guard.wrap(
+         _CallbackTransport(
+           (text) => _replyWithModel(
+             model,
+             text,
+             temperature: temperature,
+             maxOutputTokens: replyMaxTokens,
+           ),
+         ),
+       );
 
   /// The underlying guard, for callers that need [SycoreGuard.check] directly
   /// (for example to show a preview before sending).
   final SycoreGuard guard;
 
-  final InferenceChat _chat;
+  final InferenceChat? _chat;
   final GuardedClient _client;
 
   /// Upper bound for one assistant turn. The guard question has its own,
@@ -57,7 +75,10 @@ class OnDeviceGuard {
     GuardPolicy policy = GuardPolicy.standard,
   }) => OnDeviceGuard._(
     chat,
-    SycoreGuard(policy: policy, classifier: GuardModelClassifier(chat: chat)),
+    SycoreGuard(
+      policy: policy,
+      classifier: GuardModelClassifier(chat: chat),
+    ),
   );
 
   /// Opens the active on-device model and wires the guard to it.
@@ -76,37 +97,92 @@ class OnDeviceGuard {
       maxTokens: contextWindow,
       preferredBackend: preferredBackend,
     );
-    final chat = await model.openChat(
-      modelType: ModelType.general,
-      temperature: temperature,
-      maxOutputTokens: replyMaxTokens,
+    // Structured extraction is the primary contextual detector (A7/A40). It
+    // and the assistant response each open a short-lived chat, sequentially;
+    // this avoids requiring two simultaneous model sessions. If the engine
+    // refuses the JSON Schema, extraction falls back to the same grounded JSON
+    // prompt (A42).
+    final guard = SycoreGuard(
+      policy: policy,
+      classifier: EdgeAiStructuredClassifier(
+        model: model,
+        temperature: temperature,
+      ),
     );
-
-    return fromChat(chat, policy: policy);
+    return OnDeviceGuard._fromModel(
+      model,
+      guard,
+      temperature: temperature,
+      replyMaxTokens: replyMaxTokens,
+    );
   }
 
   /// Egress check → on-device model → ingress check → local rehydration.
   ///
-  /// Call it once to get the masked preview, then again with
-  /// [approveMasked] after the user consents (D12).
+  /// Call it once to get the masked preview. After host consent, pass that
+  /// exact egress decision to [sendApprovedMasked]. The legacy
+  /// [approveMasked] flag only supports deterministic rules-only checks.
   Future<GuardedResult> chat(
     String text, {
     bool approveMasked = false,
     Map<String, String>? headers,
-  }) => _client.chat(text, approveMasked: approveMasked, headers: headers);
+    MaskingMap? previousMaskingMap,
+  }) => _client.chat(
+    text,
+    approveMasked: approveMasked,
+    headers: headers,
+    previousMaskingMap: previousMaskingMap,
+  );
+
+  /// Sends the exact masked preview after the host obtains approval.
+  ///
+  /// Use the egress decision that was shown to the user. This does not rerun
+  /// model extraction, so a later model variation cannot turn the approval into
+  /// a send of the original text.
+  Future<GuardedResult> sendApprovedMasked(
+    GuardDecision preview, {
+    Map<String, String>? headers,
+  }) => _client.sendApprovedMasked(preview, headers: headers);
 
   /// Checks one direction without sending anything.
   Future<GuardDecision> check(
     String text, {
     required GuardDirection direction,
     GuardContext? context,
-  }) => guard.check(text, direction: direction, context: context);
+    MaskingMap? previousMaskingMap,
+  }) => guard.check(
+    text,
+    direction: direction,
+    context: context,
+    previousMaskingMap: previousMaskingMap,
+  );
 
   /// Restores the values behind the tokens in a model reply.
   String rehydrate(String text, MaskingMap map) => guard.rehydrate(text, map);
 
-  /// Releases the chat. The model itself is owned by `flutter_edge_ai`.
-  Future<void> close() => _chat.close();
+  /// Releases any chat retained by [fromChat]. The model itself is owned by
+  /// `flutter_edge_ai`; [open] opens and closes chats per turn.
+  Future<void> close() => _chat?.close() ?? Future<void>.value();
+
+  /// Opens a fresh assistant chat after the structured classifier has closed
+  /// its session, so only one model session needs to be active at a time.
+  static Future<String> _replyWithModel(
+    InferenceModel model,
+    String text, {
+    required double temperature,
+    required int maxOutputTokens,
+  }) async {
+    final chat = await model.openChat(
+      modelType: ModelType.general,
+      temperature: temperature,
+      maxOutputTokens: maxOutputTokens,
+    );
+    try {
+      return await _reply(chat, text);
+    } finally {
+      await chat.close();
+    }
+  }
 
   /// Sends one assistant turn and collects its streamed text.
   static Future<String> _reply(InferenceChat chat, String text) async {

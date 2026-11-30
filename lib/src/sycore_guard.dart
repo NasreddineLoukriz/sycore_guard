@@ -66,15 +66,21 @@ class SycoreGuard {
   ///
   /// Egress: what may be sent to the model. Ingress: what may be shown from the
   /// model's reply.
+  ///
+  /// [context] carries per-call inputs: [GuardContext.intent] (A3) and
+  /// [GuardContext.consent] (A23).
   Future<GuardDecision> check(
     String text, {
     required GuardDirection direction,
     GuardContext? context,
+    MaskingMap? previousMaskingMap,
   }) {
-    // `context` is accepted for future signed, per-tenant policies. It never
-    // changes a decision today.
     return switch (direction) {
-      GuardDirection.egress => _egress.inspect(text),
+      GuardDirection.egress => _egress.inspect(
+        text,
+        context: context,
+        previousMaskingMap: previousMaskingMap,
+      ),
       GuardDirection.ingress => _ingress.inspect(text),
     };
   }
@@ -133,9 +139,9 @@ class GuardedResult {
 /// A transport wrapper that enforces the egress and ingress checks.
 ///
 /// It is a convenience layer: a host can call [SycoreGuard.check] directly.
-/// A host that needs an interactive confirmation calls [chat] once to obtain
-/// the masked preview, then calls it again with `approveMasked: true` after the
-/// user consents (D12).
+/// For a user-approved preview, call [sendApprovedMasked] with the exact
+/// `GuardDecision` that was displayed. `chat(approveMasked: true)` is only a
+/// convenience re-check and fails closed if that new decision becomes `allow`.
 class GuardedClient {
   const GuardedClient({required this.guard, required this.transport});
 
@@ -146,16 +152,61 @@ class GuardedClient {
     String text, {
     bool approveMasked = false,
     Map<String, String>? headers,
+    MaskingMap? previousMaskingMap,
   }) async {
-    final egress = await guard.check(text, direction: GuardDirection.egress);
+    final egress = await guard.check(
+      text,
+      direction: GuardDirection.egress,
+      previousMaskingMap: previousMaskingMap,
+    );
 
     if (egress.isBlocked) {
       return GuardedResult(egress: egress, text: egress.transformedText);
     }
-    if (egress.needsConfirmation && !approveMasked) {
+    // A boolean cannot bind approval to a preview the user saw. Preserve the
+    // old convenience only when detection is deterministic and the current
+    // result is still the masked `ask`; model/custom classifiers can change
+    // between calls, so those callers must pass the exact decision instead.
+    if (approveMasked) {
+      if (guard.classifier is RulesOnlyClassifier && egress.needsConfirmation) {
+        return _send(egress, headers: headers);
+      }
+      final held = _unboundApproval(egress);
+      return GuardedResult(egress: held, text: held.transformedText);
+    }
+
+    if (egress.needsConfirmation) {
       return GuardedResult(egress: egress, text: egress.transformedText);
     }
 
+    return _send(egress, headers: headers);
+  }
+
+  /// Sends the exact masked preview returned by an earlier `ask` decision.
+  ///
+  /// This does not re-run the classifier, so model variation cannot replace
+  /// the approved masked text with a later unmasked `allow`. Pass the original
+  /// [GuardDecision] returned by `check` or by the first `chat` result.
+  Future<GuardedResult> sendApprovedMasked(
+    GuardDecision preview, {
+    Map<String, String>? headers,
+  }) {
+    if (preview.direction != GuardDirection.egress ||
+        preview.action != GuardAction.ask ||
+        preview.maskingMap.isEmpty) {
+      throw ArgumentError.value(
+        preview,
+        'preview',
+        'Expected an egress ask decision with a masked preview.',
+      );
+    }
+    return _send(preview, headers: headers);
+  }
+
+  Future<GuardedResult> _send(
+    GuardDecision egress, {
+    Map<String, String>? headers,
+  }) async {
     final sentText = egress.transformedText;
     final TransportResponse response;
     try {
@@ -197,4 +248,16 @@ class GuardedClient {
       statusCode: response.statusCode,
     );
   }
+
+  static GuardDecision _unboundApproval(GuardDecision current) => GuardDecision(
+    direction: GuardDirection.egress,
+    action: GuardAction.block,
+    transformedText: '[MESSAGE_HELD_FOR_REVIEW]',
+    reason: 'A prior masked preview is required to send after approval.',
+    decidedBy: 'guarded-client:unbound-approval',
+    findings: current.findings,
+    reasonCode: GuardReason.failClosed,
+    isFailClosed: true,
+    intent: current.intent,
+  );
 }

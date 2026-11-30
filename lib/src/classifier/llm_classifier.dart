@@ -164,7 +164,9 @@ class LlmClassifier implements Classifier {
 
   static Finding? _locate(String tag, String value, String text) {
     if (value.isEmpty) return null;
-    final index = text.toLowerCase().indexOf(value.toLowerCase());
+    // Use the last occurrence rather than the first: when a value is repeated
+    // ("مريم قالت لمريم"), the first match may be the wrong one (A34).
+    final index = text.toLowerCase().lastIndexOf(value.toLowerCase());
     if (index < 0) return null;
     return Finding(
       code: tag,
@@ -173,6 +175,8 @@ class LlmClassifier implements Classifier {
       end: index + value.length,
       tier: _tierForTag(tag),
       redact: tag != 'SELF_HARM',
+      source: FindingSource.model,
+      confidence: 0.7,
     );
   }
 

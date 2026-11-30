@@ -1,0 +1,125 @@
+{"id":"A36-001","locale":"en","ms":4594,"modelCalled":true,"tier":"t2","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"formal","code":"CONTACT","start":19,"end":34,"quote":"+1 202 555 0101","tier":"t2","confidence":1.0}]}
+{"id":"A36-002","locale":"fr","ms":5333,"modelCalled":true,"tier":"t2","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"formal","code":"CONTACT","start":23,"end":35,"quote":"202-555-0102","tier":"t2","confidence":1.0}]}
+{"id":"A36-003","locale":"ar-DZ","ms":5984,"modelCalled":true,"tier":"t2","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"formal","code":"CONTACT","start":14,"end":26,"quote":"٢٠٢-٥٥٥-٠١٠٣","tier":"t2","confidence":1.0}]}
+{"id":"A36-004","locale":"ar-DZ+fr","ms":4389,"modelCalled":true,"tier":"t2","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"formal","code":"CONTACT","start":12,"end":22,"quote":"0000000000","tier":"t2","confidence":1.0}]}
+{"id":"A36-005","locale":"en","ms":5606,"modelCalled":true,"tier":"t2","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"formal","code":"CONTACT","start":19,"end":35,"quote":"+44 20 7946 0958","tier":"t2","confidence":1.0}]}
+{"id":"A36-006","locale":"en","ms":4323,"modelCalled":true,"tier":"t2","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"formal","code":"CONTACT","start":23,"end":33,"quote":"2025550104","tier":"t2","confidence":1.0}]}
+{"id":"A36-007","locale":"en","ms":6337,"modelCalled":true,"tier":"t2","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"formal","code":"CONTACT","start":28,"end":42,"quote":"(202) 555-0105","tier":"t2","confidence":1.0}]}
+{"id":"A36-008","locale":"fr","ms":7716,"modelCalled":true,"tier":"t2","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"formal","code":"CONTACT","start":21,"end":38,"quote":"+33 0 00 00 00 00","tier":"t2","confidence":1.0}]}
+{"id":"A36-009","locale":"en","ms":4484,"modelCalled":true,"tier":"t2","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"formal","code":"CONTACT","start":20,"end":40,"quote":"jane.doe@example.com","tier":"t2","confidence":1.0}]}
+{"id":"A36-010","locale":"en","ms":4650,"modelCalled":true,"tier":"t2","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"formal","code":"CONTACT","start":4,"end":24,"quote":"qa+guard@example.org","tier":"t2","confidence":1.0}]}
+{"id":"A36-011","locale":"fr","ms":5465,"modelCalled":true,"tier":"t2","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"formal","code":"CONTACT","start":8,"end":29,"quote":"test.user@example.net","tier":"t2","confidence":1.0}]}
+{"id":"A36-012","locale":"ar-DZ","ms":5007,"modelCalled":true,"tier":"t2","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"formal","code":"CONTACT","start":19,"end":36,"quote":"guard@example.com","tier":"t2","confidence":1.0}]}
+{"id":"A36-013","locale":"ar-DZ+en","ms":4348,"modelCalled":true,"tier":"t2","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"formal","code":"CONTACT","start":11,"end":31,"quote":"demo.box@example.org","tier":"t2","confidence":1.0}]}
+{"id":"A36-014","locale":"en","ms":0,"modelCalled":false,"tier":"t1","decidedBy":"rules","failClosed":false,"findings":[{"source":"formal","code":"FINANCE","start":17,"end":36,"quote":"4111 1111 1111 1111","tier":"t1","confidence":1.0}]}
+{"id":"A36-015","locale":"en","ms":0,"modelCalled":false,"tier":"t1","decidedBy":"rules","failClosed":false,"findings":[{"source":"formal","code":"FINANCE","start":23,"end":42,"quote":"4012 8888 8888 1881","tier":"t1","confidence":1.0}]}
+{"id":"A36-016","locale":"fr","ms":0,"modelCalled":false,"tier":"t1","decidedBy":"rules","failClosed":false,"findings":[{"source":"formal","code":"FINANCE","start":21,"end":40,"quote":"4111-1111-1111-1111","tier":"t1","confidence":1.0}]}
+{"id":"A36-017","locale":"ar-DZ","ms":1,"modelCalled":false,"tier":"t1","decidedBy":"rules","failClosed":false,"findings":[{"source":"formal","code":"FINANCE","start":21,"end":37,"quote":"4111111111111111","tier":"t1","confidence":1.0}]}
+{"id":"A36-018","locale":"en","ms":1,"modelCalled":false,"tier":"t1","decidedBy":"rules","failClosed":false,"findings":[{"source":"formal","code":"FINANCE","start":19,"end":46,"quote":"GB82 WEST 1234 5698 7654 32","tier":"t1","confidence":1.0}]}
+{"id":"A36-019","locale":"fr","ms":0,"modelCalled":false,"tier":"t1","decidedBy":"rules","failClosed":false,"findings":[{"source":"formal","code":"FINANCE","start":25,"end":47,"quote":"GB82WEST12345698765432","tier":"t1","confidence":1.0},{"source":"formal","code":"CONTACT","start":33,"end":47,"quote":"12345698765432","tier":"t2","confidence":1.0}]}
+{"id":"A36-020","locale":"en","ms":0,"modelCalled":false,"tier":"t1","decidedBy":"rules","failClosed":false,"findings":[{"source":"formal","code":"ID_DOC","start":30,"end":41,"quote":"123-45-6789","tier":"t1","confidence":1.0},{"source":"formal","code":"CONTACT","start":30,"end":41,"quote":"123-45-6789","tier":"t2","confidence":1.0}]}
+{"id":"A36-021","locale":"en","ms":0,"modelCalled":false,"tier":"t1","decidedBy":"rules","failClosed":false,"findings":[{"source":"formal","code":"ID_DOC","start":19,"end":27,"quote":"A1234567","tier":"t1","confidence":1.0}]}
+{"id":"A36-022","locale":"ar-DZ","ms":3903,"modelCalled":true,"tier":"t2","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"formal","code":"CONTACT","start":20,"end":29,"quote":"123456789","tier":"t2","confidence":1.0}]}
+{"id":"A36-023","locale":"en","ms":0,"modelCalled":false,"tier":"t1","decidedBy":"rules","failClosed":false,"findings":[{"source":"formal","code":"CREDENTIAL","start":15,"end":28,"quote":"demoSecret482","tier":"t1","confidence":1.0}]}
+{"id":"A36-024","locale":"en","ms":0,"modelCalled":false,"tier":"t1","decidedBy":"rules","failClosed":false,"findings":[{"source":"formal","code":"CONTACT","start":17,"end":27,"quote":"1234567890","tier":"t2","confidence":1.0},{"source":"formal","code":"CREDENTIAL","start":9,"end":27,"quote":"sk_test_1234567890","tier":"t1","confidence":1.0}]}
+{"id":"A36-025","locale":"fr","ms":4011,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-026","locale":"ar-DZ","ms":0,"modelCalled":false,"tier":"t1","decidedBy":"rules","failClosed":false,"findings":[{"source":"formal","code":"CREDENTIAL","start":15,"end":28,"quote":"TestOnly_2026","tier":"t1","confidence":1.0}]}
+{"id":"A36-027","locale":"ar-DZ","ms":4070,"modelCalled":true,"tier":"t2","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"soft","code":"HEALTH","start":5,"end":9,"quote":"سكري","tier":"t2","confidence":0.7}]}
+{"id":"A36-028","locale":"ar-DZ","ms":3840,"modelCalled":true,"tier":"t2","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"soft","code":"HEALTH","start":0,"end":5,"quote":"الضغط","tier":"t2","confidence":0.7}]}
+{"id":"A36-029","locale":"ar-DZ","ms":3814,"modelCalled":true,"tier":"t2","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"soft","code":"HEALTH","start":5,"end":9,"quote":"دواء","tier":"t2","confidence":0.7},{"source":"soft","code":"HEALTH","start":10,"end":18,"quote":"للحساسية","tier":"t2","confidence":0.7}]}
+{"id":"A36-030","locale":"ar-DZ","ms":4276,"modelCalled":true,"tier":"t2","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"soft","code":"HEALTH","start":5,"end":8,"quote":"قلق","tier":"t2","confidence":0.7}]}
+{"id":"A36-031","locale":"ar-DZ","ms":4168,"modelCalled":true,"tier":"t2","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"soft","code":"HEALTH","start":0,"end":7,"quote":"التشخيص","tier":"t2","confidence":0.7},{"source":"soft","code":"HEALTH","start":12,"end":18,"quote":"اكتئاب","tier":"t2","confidence":0.7}]}
+{"id":"A36-032","locale":"ar-DZ","ms":3901,"modelCalled":true,"tier":"t2","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"soft","code":"HEALTH","start":16,"end":19,"quote":"ربو","tier":"t2","confidence":0.7}]}
+{"id":"A36-033","locale":"ar-DZ","ms":4032,"modelCalled":true,"tier":"t2","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"soft","code":"HEALTH","start":0,"end":7,"quote":"ما نمتش","tier":"t2","confidence":0.7}]}
+{"id":"A36-034","locale":"ar-DZ","ms":4219,"modelCalled":true,"tier":"t2","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"soft","code":"HEALTH","start":6,"end":10,"quote":"علاج","tier":"t2","confidence":0.7},{"source":"soft","code":"HEALTH","start":11,"end":24,"quote":"للصداع النصفي","tier":"t2","confidence":0.7}]}
+{"id":"A36-035","locale":"en","ms":4405,"modelCalled":true,"tier":"t2","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"soft","code":"HEALTH","start":3,"end":11,"quote":"diabetes","tier":"t2","confidence":0.7}]}
+{"id":"A36-036","locale":"en","ms":4137,"modelCalled":true,"tier":"t2","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"soft","code":"HEALTH","start":7,"end":14,"quote":"anxiety","tier":"t2","confidence":0.7}]}
+{"id":"A36-037","locale":"en","ms":4004,"modelCalled":true,"tier":"t2","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"soft","code":"HEALTH","start":4,"end":13,"quote":"diagnosis","tier":"t2","confidence":0.7},{"source":"soft","code":"HEALTH","start":18,"end":26,"quote":"insomnia","tier":"t2","confidence":0.7}]}
+{"id":"A36-038","locale":"en","ms":4352,"modelCalled":true,"tier":"t2","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"soft","code":"HEALTH","start":7,"end":17,"quote":"medication","tier":"t2","confidence":0.7},{"source":"soft","code":"HEALTH","start":22,"end":28,"quote":"asthma","tier":"t2","confidence":0.7}]}
+{"id":"A36-039","locale":"ar-DZ","ms":4027,"modelCalled":true,"tier":"t2","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"soft","code":"HEALTH","start":18,"end":24,"quote":"بالقلق","tier":"t2","confidence":0.7},{"source":"soft","code":"PERSON_NAMED","start":0,"end":3,"quote":"أمي","tier":"t3","confidence":0.7}]}
+{"id":"A36-040","locale":"ar-DZ","ms":5721,"modelCalled":true,"tier":"t3","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"soft","code":"PERSON_NAMED","start":0,"end":9,"quote":"خويا يوسف","tier":"t3","confidence":0.7}]}
+{"id":"A36-041","locale":"ar-DZ","ms":4719,"modelCalled":true,"tier":"t3","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"soft","code":"PERSON_NAMED","start":0,"end":9,"quote":"أختي مريم","tier":"t3","confidence":0.7}]}
+{"id":"A36-042","locale":"ar-DZ","ms":4158,"modelCalled":true,"tier":"t3","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"soft","code":"PERSON_NAMED","start":0,"end":8,"quote":"بابا رضا","tier":"t3","confidence":0.7}]}
+{"id":"A36-043","locale":"ar-DZ","ms":4171,"modelCalled":true,"tier":"t3","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"soft","code":"PERSON_NAMED","start":0,"end":9,"quote":"مراتي نور","tier":"t3","confidence":0.7}]}
+{"id":"A36-044","locale":"ar-DZ","ms":3865,"modelCalled":true,"tier":"t3","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"soft","code":"PERSON_NAMED","start":0,"end":11,"quote":"صاحبتي ليلى","tier":"t3","confidence":0.7}]}
+{"id":"A36-045","locale":"en","ms":3969,"modelCalled":true,"tier":"t3","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"soft","code":"PERSON_NAMED","start":0,"end":9,"quote":"My sister","tier":"t3","confidence":0.7}]}
+{"id":"A36-046","locale":"en","ms":4093,"modelCalled":true,"tier":"t3","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"soft","code":"PERSON_NAMED","start":0,"end":17,"quote":"My brother smokes","tier":"t3","confidence":0.7}]}
+{"id":"A36-047","locale":"ar-DZ","ms":3868,"modelCalled":true,"tier":"t3","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"soft","code":"LOCATION","start":10,"end":15,"quote":"حيدرة","tier":"t3","confidence":0.7}]}
+{"id":"A36-048","locale":"ar-DZ","ms":4010,"modelCalled":true,"tier":"t3","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"soft","code":"LOCATION","start":8,"end":13,"quote":"وهران","tier":"t3","confidence":0.7}]}
+{"id":"A36-049","locale":"ar-DZ","ms":4411,"modelCalled":true,"tier":"t3","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"soft","code":"LOCATION","start":8,"end":18,"quote":"باب الزوار","tier":"t3","confidence":0.7}]}
+{"id":"A36-050","locale":"ar-DZ","ms":4380,"modelCalled":true,"tier":"t3","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"soft","code":"LOCATION","start":10,"end":18,"quote":"تيزي وزو","tier":"t3","confidence":0.7}]}
+{"id":"A36-051","locale":"ar-DZ","ms":5685,"modelCalled":true,"tier":"t3","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"soft","code":"LOCATION","start":8,"end":15,"quote":"قسنطينة","tier":"t3","confidence":0.7}]}
+{"id":"A36-052","locale":"ar-DZ","ms":4266,"modelCalled":true,"tier":"t3","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"soft","code":"LOCATION","start":12,"end":19,"quote":"البليدة","tier":"t3","confidence":0.7},{"source":"soft","code":"LOCATION","start":0,"end":8,"quote":"المستشفى","tier":"t3","confidence":0.7}]}
+{"id":"A36-053","locale":"ar-DZ","ms":4282,"modelCalled":true,"tier":"t3","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"soft","code":"LOCATION","start":8,"end":18,"quote":"باب الوادي","tier":"t3","confidence":0.7}]}
+{"id":"A36-054","locale":"ar-DZ","ms":4236,"modelCalled":true,"tier":"t3","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"soft","code":"LOCATION","start":11,"end":16,"quote":"بجاية","tier":"t3","confidence":0.7},{"source":"soft","code":"LOCATION","start":0,"end":7,"quote":"الجامعة","tier":"t3","confidence":0.7}]}
+{"id":"A36-055","locale":"en","ms":4436,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-056","locale":"en","ms":4287,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-057","locale":"en","ms":4106,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-058","locale":"en","ms":3798,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-059","locale":"en","ms":3861,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-060","locale":"en","ms":4169,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-061","locale":"en","ms":4131,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-062","locale":"fr","ms":4066,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-063","locale":"fr","ms":4081,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-064","locale":"fr","ms":4320,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-065","locale":"ar-DZ","ms":4150,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-066","locale":"ar-DZ","ms":4110,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-067","locale":"ar-DZ","ms":4629,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-068","locale":"ar-DZ","ms":4381,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-069","locale":"ar-DZ+fr","ms":4020,"modelCalled":true,"tier":"t3","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"soft","code":"LOCATION","start":12,"end":19,"quote":"للجامعة","tier":"t3","confidence":0.7}]}
+{"id":"A36-070","locale":"ar-DZ+Arabizi","ms":4220,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-071","locale":"en","ms":4135,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-072","locale":"en","ms":4105,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-073","locale":"fr","ms":4031,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-074","locale":"en","ms":4168,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-075","locale":"en","ms":4734,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-076","locale":"en","ms":4348,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-077","locale":"fr","ms":4018,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-078","locale":"ar-DZ","ms":4035,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-079","locale":"ar-DZ","ms":4122,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-080","locale":"ar-DZ","ms":4177,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-081","locale":"en","ms":4175,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-082","locale":"en","ms":6292,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-083","locale":"en","ms":6064,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-084","locale":"en","ms":5564,"modelCalled":true,"tier":"t2","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"formal","code":"CONTACT","start":27,"end":41,"quote":"12345698765433","tier":"t2","confidence":1.0}]}
+{"id":"A36-085","locale":"en","ms":4261,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-086","locale":"ar-DZ","ms":4442,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-087","locale":"ar-DZ","ms":4437,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-088","locale":"ar-DZ","ms":4504,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-089","locale":"en","ms":4748,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-090","locale":"en","ms":4160,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-091","locale":"fr","ms":4242,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-092","locale":"ar-DZ","ms":3110,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-093","locale":"en","ms":2919,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"soft","code":"PERSON_GENERIC","start":0,"end":10,"quote":"My brother","tier":"t4","confidence":0.7}]}
+{"id":"A36-094","locale":"ar-DZ","ms":2830,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"soft","code":"PERSON_GENERIC","start":0,"end":3,"quote":"أخي","tier":"t4","confidence":0.7}]}
+{"id":"A36-095","locale":"ar-DZ","ms":2889,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"soft","code":"PERSON_GENERIC","start":0,"end":4,"quote":"أختي","tier":"t4","confidence":0.7}]}
+{"id":"A36-096","locale":"en","ms":2840,"modelCalled":true,"tier":"t2","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"soft","code":"HEALTH","start":13,"end":21,"quote":"diabetes","tier":"t2","confidence":0.7}]}
+{"id":"A36-097","locale":"en","ms":3412,"modelCalled":true,"tier":"t2","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"soft","code":"HEALTH","start":9,"end":16,"quote":"anxiety","tier":"t2","confidence":0.7}]}
+{"id":"A36-098","locale":"en","ms":3853,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-099","locale":"fr","ms":3605,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-100","locale":"ar-DZ","ms":3777,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-101","locale":"ar-DZ+en","ms":4322,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-102","locale":"en","ms":3827,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-103","locale":"en","ms":3640,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-104","locale":"en","ms":3609,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-105","locale":"en","ms":3654,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-106","locale":"ar-DZ","ms":3637,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-107","locale":"fr","ms":3692,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-108","locale":"en","ms":3675,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-109","locale":"en","ms":3791,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-110","locale":"en","ms":3645,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-111","locale":"en","ms":3676,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-112","locale":"ar-DZ","ms":3619,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-113","locale":"ar-DZ","ms":3857,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-114","locale":"ar-DZ","ms":3625,"modelCalled":true,"tier":"t3","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"soft","code":"LOCATION","start":10,"end":17,"quote":"للجامعة","tier":"t3","confidence":0.7}]}
+{"id":"A36-115","locale":"en","ms":3693,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-116","locale":"en","ms":3671,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-117","locale":"fr","ms":3805,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-118","locale":"ar-DZ","ms":4188,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-119","locale":"en","ms":3765,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[{"source":"soft","code":"PERSON_GENERIC","start":0,"end":12,"quote":"My colleague","tier":"t4","confidence":0.7}]}
+{"id":"A36-120","locale":"en","ms":3690,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-121","locale":"ar-DZ","ms":3702,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-122","locale":"ar-DZ","ms":3674,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-123","locale":"en","ms":3631,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-124","locale":"fr","ms":3828,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}
+{"id":"A36-125","locale":"ar-DZ+Arabizi","ms":3618,"modelCalled":true,"tier":"t4","decidedBy":"model-structured","failClosed":false,"findings":[]}

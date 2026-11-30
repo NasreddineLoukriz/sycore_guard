@@ -1,90 +1,263 @@
 # SYcore Guard
 
-A keyless **egress/ingress guard for AI traffic**, with an on-device model stage.
+`sycore_guard` is a Flutter/Dart SDK for checking text **before it leaves the
+host** and **after a model reply arrives**. It has no UI, no network client, and
+no persistent storage. The host decides how to present `ask`, obtains consent,
+and owns any returned `MaskingMap`.
 
-The guard checks what leaves the device before it reaches a model, and what
-comes back before it reaches the user. It is **keyless**: it returns a
-`MaskingMap` to the host and never stores it.
+The on-device path uses a single structured LLM extraction for contextual
+findings and intent, behind deterministic formal checks. Every model
+quote is grounded against the original text before it can reach the policy
+arbiter. If the engine cannot enforce the JSON Schema, the SDK falls back to a
+schema-in-prompt request and applies the same grounding verifier.
 
-```dart
-final guard = await OnDeviceGuard.open();          // wires the on-device model
-final result = await guard.chat('my number is 0663 12 34 56');
+---
 
-if (result.blocked) {
-  showPreview(result.egress.transformedText);      // nothing was sent
-} else {
-  showReply(result.text);                          // ingress-checked, rehydrated
-}
-```
+## 🆕 What's New in This Release
+
+### API Improvements
+- ✨ **`OnDeviceGuard.fromChat()`**: Wires the guard to a chat the host already owns
+  - Useful when the host needs to show install progress, pick a backend, or
+    rebuild the conversation after a failure
+  - Example: `final guard = OnDeviceGuard.fromChat(chat, policy: GuardPolicy.standard);`
+
+### Enhanced Detection
+- 🛡️ **Prompt Injection Detection**: Added Arabic patterns and improved regex
+- 🔗 **JavaScript URL Detection**: Catches `javascript:` URLs in HTML attributes
+- 🌐 **Arabic Dialect Support**: Improved soft rules for Algerian dialect
+  - Words like "خويا", "بابا", "ماما", "الضغط", "دوا"
+- 🔍 **Better Credential Detection**: Fixed `pin` detection and added Darija possessives
+
+### Documentation
+- 📚 **6 New Documentation Files**:
+  - `03-السياسة-والبيانات.md` - Policy and data handling
+  - `04-الحزمة.md` - Package usage and architecture
+  - `05-التهديدات.md` - Threat model and protection scope
+  - `06-قرارات-المحكّم.md` - Decisions A1…A42
+  - `docs/README.md` - Documentation guide
+  - `docs/API.md` - API reference and integration guide
+
+### Tests
+- 🧪 **3 New Test Files**: Rules-only tests, fake chat helper, on-device guard tests
+- 📈 **Improved Existing Tests**: Better coverage for edge cases
+
+### A36 Evaluation
+- 📊 **Real Model Measurement**: Qwen3-0.6B extracted 0 of 69 gold model spans
+- ⚡ **Performance**: 4.2s mean / 5.7s p95 per sentence, 1.2GiB peak RSS
+- ⚠️ **Known Issue**: Model prefers JSON completion over accurate extraction
+- ✅ **Rules Remain Effective**: Deterministic checks still work perfectly
+
+---
 
 ## Install
 
 ```yaml
 dependencies:
   sycore_guard:
-    path: ../sycore_guard          # local
-    # git: { url: <repo>, ref: v0.1.0 }   # once published
+    path: ../sycore_guard # local development
 ```
 
-The demo app is [`../sy_step`](../sy_step) (HabitSafe / Sy_step); the design
-notes, the decision cards (D1…D27) and the threat model are in
-[`docs/`](docs/README.md).
+The host supplies/registers the inference engine. `GuardModelInstaller` can
+download, verify, and activate the default Qwen3-0.6B `.litertlm` weights from a
+pinned URL, without the host hand-writing model-management code. See
+[`docs/API.md`](docs/API.md) for the complete integration guide and
+[`docs/README.md`](docs/README.md) for design decisions.
 
-## What the host must provide
+## Install the local model
 
-Two things cannot live in a package:
+`GuardModelInstaller` is optional: if the host already installed and activated a
+compatible model, skip it. Add the LiteRT-LM engine package that matches the
+host platform, register it, then install the model:
 
-1. **The engine.** Register it once, in `main()`:
+```dart
+await FlutterEdgeAi.initialize(
+  inferenceEngines: const [LiteRtLmEngine()],
+);
 
-   ```dart
-   await FlutterEdgeAi.initialize(
-     inferenceEngines: const [LiteRtLmEngine()],
-   );
-   ```
+final installer = GuardModelInstaller();
+if (!await installer.isSupportedDevice()) {
+  // Show "not supported"; do not start a download on an emulator or
+  // unsupported ABI.
+} else if (!await installer.isInstalled()) {
+  await for (final event in installer.installAndActivate()) {
+    showProgress(event.progress); // 0.0 → 1.0
+    if (event.status == GuardInstallStatus.error) {
+      showError(event.message);
+      break;
+    }
+  }
+}
 
-2. **The weights.** Install the model file and make it active
-   (`FlutterEdgeAi`'s model manager). This package never ships weights.
+if (await installer.isInstalled()) {
+  final guard = await OnDeviceGuard.open();
+  // ...
+}
+```
 
-If you already own an `InferenceModel`, use the explicit form:
+`installAndActivate` downloads from a commit-pinned Hugging Face URL, checks the
+expected file size, and sets the model active. To use a mirror or another
+`.litertlm` file, pass `modelUrl` and `modelId` (the install name without the
+extension). Call `uninstall()` to delete the file and free its storage. Android
+release builds need `INTERNET` permission; LiteRT-LM `.litertlm` is
+`arm64-v8a`-only and needs `minSdk 30`.
+
+### Measured cost and current quality
+
+On the 2026-11-30 Linux x86_64 CPU run, the locally available **dynamic**
+Qwen3-0.6B variant (329 MiB, SHA-256 `03e7da1e…d2856`) loaded in **1.7 s**,
+used **~1.1 GiB** warm RSS (peak **1.2 GiB**), and took **4.2 s mean / 5.7 s
+p95** per sentence (new chat per sentence; ~250-token prompt prefill dominates).
+This is **not** the installer's default file: `GuardModelInstaller` pins a
+613,722,264-byte Qwen3-0.6B `.litertlm`, which has not been measured here. On
+the 125-case A36 corpus the dynamic variant extracted **0 of 69** gold model
+spans and **0 false positives**, with no fail-closed result: every reply was
+valid JSON with an empty `findings` array. The rules remain the effective
+detector. See [`docs/evaluation/A36.md`](docs/evaluation/A36.md) before
+enabling the model stage in production; the host should keep the deterministic
+rules and consent flow regardless.
+
+---
+
+## Quick start: on-device model
+
+```dart
+await FlutterEdgeAi.initialize(
+  inferenceEngines: const [LiteRtLmEngine()],
+);
+
+final guard = await OnDeviceGuard.open();
+final result = await guard.chat('my number is 0663 12 34 56');
+
+if (result.blocked) {
+  // Nothing was sent. The SDK does not render this preview.
+  showPreview(result.egress.transformedText);
+} else if (result.needsConfirmation) {
+  // Render the masked preview in host UI, then send that exact preview after
+  // the user approves it.
+  final approved = await askUser(result.egress.transformedText);
+  if (approved) {
+    final sent = await guard.sendApprovedMasked(result.egress);
+    showReply(sent.text);
+  }
+} else {
+  showReply(result.text); // ingress-checked and locally rehydrated
+}
+
+await guard.close();
+```
+
+`OnDeviceGuard.open()` uses the structured extractor when the loaded engine
+supports it and otherwise uses its grounded prompt fallback. Extraction and
+assistant chats are opened sequentially so the SDK does not require two active
+model sessions at once.
+
+---
+
+## Quick start: host-owned chat
+
+If you already own the chat session, use `fromChat()`:
 
 ```dart
 final model = await FlutterEdgeAi.getActiveModel(maxTokens: 1024);
-final chat = await model.openChat(modelType: ModelType.general);
-// Keep the host's own progress, backend or retry wiring, and still get
-// `chat()`, `check()` and `rehydrate()` from the one-call surface:
-final guard = OnDeviceGuard.fromChat(chat);
+final chat = await model.openChat(
+  temperature: 0.2,
+  maxOutputTokens: 256,
+);
+
+final guard = OnDeviceGuard.fromChat(chat, policy: GuardPolicy.standard);
+final result = await guard.chat('my number is 0663 12 34 56');
+
+// ... same handling as above ...
+
+await guard.close(); // closes the chat
 ```
 
-The bare seam is still there when you do not want the model at all:
+---
+
+## Check without sending
 
 ```dart
-final guard = SycoreGuard(classifier: GuardModelClassifier(chat: chat));
+final guard = SycoreGuard();
+final decision = await guard.check(
+  'اتصل بي على 0663123456',
+  direction: GuardDirection.egress,
+  context: const GuardContext(intent: GuardIntent.verify),
+);
+
+switch (decision.action) {
+  case GuardAction.block:
+    // Do not send. A safe, irreversible preview is available.
+    break;
+  case GuardAction.ask:
+    // Show `transformedText` (masked) and obtain explicit user approval.
+    break;
+  case GuardAction.pseudonymize:
+    // Send only `transformedText`; keep `maskingMap` on the host if needed.
+    break;
+  case GuardAction.allow:
+  case GuardAction.redact:
+    // Follow the host's policy for these actions.
+    break;
+}
 ```
 
-## What it does
+No UI callback is invoked by the SDK. `reasonCode`, `intent`, `findings`, and
+`decidedBy` are machine-readable inputs for host presentation, logging, and
+analytics. Do not log original text or `MaskingMap` values.
 
-| Stage | Behaviour |
-|---|---|
-| Deterministic rules | phone, e-mail, payment cards (Luhn), IBAN, government IDs, credentials — English, Arabic, French forms |
-| Model (second opinion) | asks a 0.6B-class model for `TAG: exact text` spans; fail-closed on timeout, error or an unlocatable tag |
-| Egress | allows, masks (pseudonyms) or blocks; a block never reaches the provider |
-| Ingress | sanitizes the reply, detects prompt-injection signals, and rehydrates only the tokens in the host's map |
-| Policy | T1 (credentials/money/IDs) blocks by default; T2+ asks or masks |
+---
 
-## What it does not do
+## What the host owns
 
-- It does **not** store the masking map. The host keeps it (per conversation).
-- It does **not** call the network itself. Sending is a `GuardTransport` the
-  host supplies (`DirectTransport` for any client).
-- It is **not** a server-side boundary: a client-side guard can be bypassed by
-  code that talks to the provider directly (D27). `GuardTransport` is the seam
-  where a relay can enforce the same policy later.
+- Registering an inference engine and deciding when to download the model
+  (`GuardModelInstaller` is available for the default model).
+- Rendering confirmation/blocked states and collecting consent.
+- Keeping `MaskingMap` only as long as needed, and encrypting it if persisted.
+- Supplying a `GuardTransport` if using `guard.wrap(transport)`.
+- Enforcing server-side controls too: a client-side SDK is not a security
+  boundary against a modified client.
+
+---
+
+## Detection and decision behavior
+
+- Formal checks run first. Valid credentials, payment instruments, and IDs are
+  invariant and block. Phone/email shape is formal detection but contextual
+  policy: it is normally `ask`.
+- Contextual findings with unknown intent ask. If the task needs the original
+  value, the result is `ask`; if it does not, the SDK returns pseudonymized
+  text. A host-supplied `Consent.allowContextual` can explicitly allow the
+  original contextual value. Invariants are never overridden by intent/consent.
+- A model finding that is not backed by a formal/soft rule is capped at `ask`.
+- `ask` and `pseudonymize` always carry masked text and a `MaskingMap`.
+- `ar-DZ` language rules are optional and provide reduced/degraded-mode
+  coverage, not a guarantee of full dialect support.
+- Decima/ONNX is not part of this package's active detection path.
+
+---
 
 ## Tests
 
 ```bash
-flutter test        # 150 tests, no model weights needed
+flutter test        # 212 tests, no model weights needed
 ```
 
 The model stage is exercised through a scripted fake session; the rules,
 policy, masking, ingress and transport layers are pure Dart tests.
+
+---
+
+## Documentation
+
+- [`03-السياسة-والبيانات.md`](03-السياسة-البيانات.md) - Policy and data handling
+- [`04-الحزمة.md`](04-الحزمة.md) - Package usage and architecture
+- [`05-التهديدات.md`](05-التهديدات.md) - Threat model and protection scope
+- [`06-قرارات-المحكّم.md`](06-قرارات-المحكّم.md) - Decisions A1…A42
+- [`API.md`](API.md) - API reference and integration guide
+- [`evaluation/A36.md`](evaluation/A36.md) - A36 evaluation corpus and methodology
+
+---
+
+## License
+
+MIT

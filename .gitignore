@@ -11,6 +11,10 @@ coverage/
 .flutter-plugins-dependencies
 pubspec.lock
 
+# Large optional model artifacts are supplied by the host, never vendored.
+*.onnx
+tokenizer.json
+
 # Local platform folders (this package ships no runnable platform app)
 /android/
 /ios/

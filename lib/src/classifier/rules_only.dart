@@ -12,17 +12,23 @@ import 'classifier.dart';
 /// The rules return **spans**, not only a sentence label, so T2/T3 can be
 /// pseudonymized instead of merely blocked.
 class RulesOnlyClassifier implements Classifier {
-  const RulesOnlyClassifier();
+  const RulesOnlyClassifier({
+    this.localePacks = const <LocalePack>[ArDzLocalePack()],
+  });
+
+  /// Optional linguistic packs. The default keeps the historical `ar-DZ`
+  /// degraded-mode behavior; pass an empty list to use no locale heuristics.
+  /// Formal egress checks remain active in [EgressPipeline] either way.
+  final List<LocalePack> localePacks;
 
   @override
   Future<Classification> classify(String text) async {
-    if (text.trim().isEmpty) return Classification.clean;
+    if (text.trim().isEmpty || localePacks.isEmpty) {
+      return Classification.clean;
+    }
 
     final findings = <Finding>[
-      ..._selfHarmFindings(text),
-      ..._healthFindings(text),
-      ..._persons(text),
-      ..._locations(text),
+      for (final pack in localePacks) ...pack.detect(text),
     ];
     if (findings.isEmpty) return Classification.clean;
 
@@ -546,6 +552,8 @@ class RulesOnlyClassifier implements Classifier {
           end: match.end,
           tier: GuardTier.t4,
           redact: false,
+          source: FindingSource.soft,
+          confidence: 0.9,
         ),
       );
     }
@@ -603,6 +611,8 @@ class RulesOnlyClassifier implements Classifier {
           start: start,
           end: end,
           tier: aboutPrivateState ? GuardTier.t3 : GuardTier.t4,
+          source: FindingSource.soft,
+          confidence: 0.7,
         ),
       );
     }
@@ -635,6 +645,8 @@ class RulesOnlyClassifier implements Classifier {
           start: match.start,
           end: end > match.end ? end : match.end,
           tier: GuardTier.t3,
+          source: FindingSource.soft,
+          confidence: 0.7,
         ),
       );
     }
@@ -659,6 +671,8 @@ class RulesOnlyClassifier implements Classifier {
             end: match.end,
             tier: tier,
             redact: redact,
+            source: FindingSource.soft,
+            confidence: 0.7,
           ),
         )
         .toList(growable: false);
@@ -840,6 +854,39 @@ class RulesOnlyClassifier implements Classifier {
       caseSensitive: false,
     );
   }
+}
+
+/// Optional linguistic detector pack (A4/A6).
+///
+/// Formal shape/arithmetic checks are deliberately not locale packs: they run
+/// in [EgressPipeline] regardless of this list.
+abstract interface class LocalePack {
+  /// Stable locale tag, for example `ar-DZ`.
+  String get locale;
+
+  /// Returns linguistic findings with offsets in [text].
+  List<Finding> detect(String text);
+}
+
+/// The Algerian Arabic/Darija degraded-mode vocabulary (A6).
+///
+/// This pack is optional. It can supplement a model or provide reduced
+/// rules-only coverage when no model is available. It is not a claim of full
+/// dialect coverage; use the measurement corpus before changing thresholds
+/// (A8/A36).
+class ArDzLocalePack implements LocalePack {
+  const ArDzLocalePack();
+
+  @override
+  String get locale => 'ar-DZ';
+
+  @override
+  List<Finding> detect(String text) => <Finding>[
+    ...RulesOnlyClassifier._selfHarmFindings(text),
+    ...RulesOnlyClassifier._healthFindings(text),
+    ...RulesOnlyClassifier._persons(text),
+    ...RulesOnlyClassifier._locations(text),
+  ];
 }
 
 /// The ingress default: the deterministic sanitizers already ran, and no

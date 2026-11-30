@@ -18,6 +18,35 @@ void main() {
       expect(result.maskingMap['[HEALTH_1]'], 'سكري');
     });
 
+    test('continues counters from a previous conversation map', () {
+      const firstText = 'أمي';
+      const first = Finding(
+        code: 'PERSON_NAMED',
+        label: 'Person',
+        start: 0,
+        end: 3,
+        tier: GuardTier.t3,
+      );
+      final firstResult = pseudonymizer.pseudonymize(firstText, [first]);
+
+      const nextText = 'أبي';
+      const next = Finding(
+        code: 'PERSON_NAMED',
+        label: 'Person',
+        start: 0,
+        end: 3,
+        tier: GuardTier.t3,
+      );
+      final nextResult = pseudonymizer.pseudonymize(nextText, [
+        next,
+      ], previous: firstResult.maskingMap);
+
+      expect(firstResult.text, '[PERSON_1]');
+      expect(nextResult.text, '[PERSON_2]');
+      expect(nextResult.maskingMap['[PERSON_1]'], 'أمي');
+      expect(nextResult.maskingMap['[PERSON_2]'], 'أبي');
+    });
+
     test('reuses one token for a repeated value', () {
       final text = 'مريم قالت ومريم رجعت';
       final first = text.indexOf('مريم');
