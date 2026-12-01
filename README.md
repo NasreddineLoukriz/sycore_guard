@@ -29,11 +29,13 @@ schema-in-prompt request and applies the same grounding verifier.
 - 🔍 **Better Credential Detection**: Fixed `pin` detection and added Darija possessives
 
 ### Documentation
-- 📚 **6 New Documentation Files**:
-  - `03-السياسة-والبيانات.md` - Policy and data handling
-  - `04-الحزمة.md` - Package usage and architecture
-  - `05-التهديدات.md` - Threat model and protection scope
-  - `06-قرارات-المحكّم.md` - Decisions A1…A42
+- 📚 **New Documentation Files**:
+  - `docs/03-السياسة-والبيانات.md` - Policy and data handling
+  - `docs/04-الحزمة.md` - Package usage and architecture
+  - `docs/05-التهديدات.md` - Threat model and protection scope
+  - `docs/06-قرارات-المحكّم.md` - Decisions A1…A42
+  - `docs/07-خطة-الإصلاحات-والإصدارات.md` - Release roadmap
+  - `docs/08-بروتوكول-الإصدارات.md` - Release protocol
   - `docs/README.md` - Documentation guide
   - `docs/API.md` - API reference and integration guide
 
@@ -239,7 +241,7 @@ analytics. Do not log original text or `MaskingMap` values.
 ## Tests
 
 ```bash
-flutter test        # 212 tests, no model weights needed
+flutter test        # 211 tests, no model weights needed
 ```
 
 The model stage is exercised through a scripted fake session; the rules,
@@ -249,12 +251,14 @@ policy, masking, ingress and transport layers are pure Dart tests.
 
 ## Documentation
 
-- [`03-السياسة-والبيانات.md`](03-السياسة-البيانات.md) - Policy and data handling
-- [`04-الحزمة.md`](04-الحزمة.md) - Package usage and architecture
-- [`05-التهديدات.md`](05-التهديدات.md) - Threat model and protection scope
-- [`06-قرارات-المحكّم.md`](06-قرارات-المحكّم.md) - Decisions A1…A42
-- [`API.md`](API.md) - API reference and integration guide
-- [`evaluation/A36.md`](evaluation/A36.md) - A36 evaluation corpus and methodology
+- [`03-السياسة-والبيانات.md`](docs/03-السياسة-والبيانات.md) - Policy and data handling
+- [`04-الحزمة.md`](docs/04-الحزمة.md) - Package usage and architecture
+- [`05-التهديدات.md`](docs/05-التهديدات.md) - Threat model and protection scope
+- [`06-قرارات-المحكّم.md`](docs/06-قرارات-المحكّم.md) - Decisions A1…A42
+- [`07-خطة-الإصلاحات-والإصدارات.md`](docs/07-خطة-الإصلاحات-والإصدارات.md) - Release roadmap
+- [`08-بروتوكول-الإصدارات.md`](docs/08-بروتوكول-الإصدارات.md) - Release protocol
+- [`API.md`](docs/API.md) - API reference and integration guide
+- [`evaluation/A36.md`](docs/evaluation/A36.md) - A36 evaluation corpus and methodology
 
 ---
 

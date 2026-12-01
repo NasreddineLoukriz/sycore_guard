@@ -11,10 +11,6 @@ The full release roadmap lives in
 
 ### Planned
 
-- **v0.1.1** — Documentation only: add this changelog, the release roadmap, and
-  the deterministic release protocol (`docs/08-بروتوكول-الإصدارات.md`,
-  `tool/release_check.sh`, `AGENTS.md`); fix broken `README.md` links (point to
-  `docs/`), correct the test count (212 → 211). No behaviour change.
 - **v0.2.0** — Deterministic rule fixes: IBAN followed by words, credential
   span boundaries, CONTACT/SSN/ID overlap, `PERSON_NAMED` span stop words,
   HEALTH/LOCATION false positives. See the acceptance gates in the roadmap.
@@ -24,6 +20,22 @@ The full release roadmap lives in
 - **v0.4.0** — Thresholds and A17.6 soft-rule downgrade, only after v0.3.0
   passes and explicit negative evidence exists.
 - **v1.0.0** — Independent native-speaker review and public contract freeze.
+
+## [0.1.1] - 2026-12-01
+
+### Added
+
+- `CHANGELOG.md` and the release roadmap
+  (`docs/07-خطة-الإصلاحات-والإصدارات.md`).
+- Deterministic release protocol (`docs/08-بروتوكول-الإصدارات.md`),
+  `tool/release_check.sh`, and `AGENTS.md`, so any agent follows the same
+  tracking and tagging rules.
+
+### Fixed
+
+- `README.md` documentation links now point to `docs/` and use the real
+  `03-السياسة-والبيانات.md` filename.
+- Test count corrected from 212 to 211.
 
 ## [0.1.0] - 2026-11-30
 
