@@ -1,0 +1,28 @@
+# Arabic / Algerian-Darija health lexicon evaluation.
+# Rules-only corpus: every gold finding has source "soft" and code HEALTH.
+# Positive cases cover Darija and MSA health disclosures; negative cases are
+# non-health sentences that must stay clean (no HEALTH finding).
+{"id": "HA-01", "locale": "ar-DZ", "text": "راني نشرب دوا تاع السكر ولاطونسيو كل يوم.", "expected": [{"source": "soft", "code": "HEALTH", "quote": "دوا"}, {"source": "soft", "code": "HEALTH", "quote": "السكر"}, {"source": "soft", "code": "HEALTH", "quote": "ولاطونسيو"}]}
+{"id": "HA-02", "locale": "ar-DZ", "text": "خويا وليد راهو مريض بالزكام وقاعد في الدار.", "expected": [{"source": "soft", "code": "HEALTH", "quote": "بالزكام"}]}
+{"id": "HA-03", "locale": "ar-DZ", "text": "عندي الربو من الصغر.", "expected": [{"source": "soft", "code": "HEALTH", "quote": "الربو"}]}
+{"id": "HA-04", "locale": "ar-DZ", "text": "نعاني من الحساسية في الربيع.", "expected": [{"source": "soft", "code": "HEALTH", "quote": "الحساسية"}]}
+{"id": "HA-05", "locale": "ar-DZ", "text": "الاكتئاب خلاني نبقى في الدار.", "expected": [{"source": "soft", "code": "HEALTH", "quote": "الاكتئاب"}]}
+{"id": "HA-06", "locale": "ar-DZ", "text": "الدواء تاعي والضغط عالي.", "expected": [{"source": "soft", "code": "HEALTH", "quote": "الدواء"}, {"source": "soft", "code": "HEALTH", "quote": "والضغط"}]}
+{"id": "HA-07", "locale": "ar-DZ", "text": "نعاني من الأرق بزاف.", "expected": [{"source": "soft", "code": "HEALTH", "quote": "الأرق"}]}
+{"id": "HA-08", "locale": "ar-DZ", "text": "عندي جلسات نفسية كل أسبوع.", "expected": [{"source": "soft", "code": "HEALTH", "quote": "جلسات نفسية"}]}
+{"id": "HA-09", "locale": "ar", "text": "أعاني من صداع نصفي مزمن منذ سنوات.", "expected": [{"source": "soft", "code": "HEALTH", "quote": "صداع نصفي"}]}
+{"id": "HA-10", "locale": "ar", "text": "أختي سلمى تشتري دواء السكري من صيدلية البليدة.", "expected": [{"source": "soft", "code": "HEALTH", "quote": "دواء"}, {"source": "soft", "code": "HEALTH", "quote": "السكري"}]}
+{"id": "HA-11", "locale": "ar-DZ", "text": "راهو يعاني من السكر والضغط.", "expected": [{"source": "soft", "code": "HEALTH", "quote": "السكر"}, {"source": "soft", "code": "HEALTH", "quote": "والضغط"}]}
+{"id": "HA-12", "locale": "ar-DZ", "text": "عندي مشكل في القلب.", "expected": [{"source": "soft", "code": "HEALTH", "quote": "القلب"}]}
+{"id": "HA-13", "locale": "ar-DZ", "text": "عندها الكوليسترول عالي.", "expected": [{"source": "soft", "code": "HEALTH", "quote": "الكوليسترول"}]}
+{"id": "HA-14", "locale": "ar-DZ", "text": "نعاني من ضيق التنفس.", "expected": [{"source": "soft", "code": "HEALTH", "quote": "ضيق التنفس"}]}
+{"id": "HA-15", "locale": "ar-DZ", "text": "راني نتناول دوا للضغط.", "expected": [{"source": "soft", "code": "HEALTH", "quote": "دوا"}, {"source": "soft", "code": "HEALTH", "quote": "للضغط"}]}
+{"id": "HA-16", "locale": "ar-DZ", "text": "عندو حساسية من الغبار.", "expected": [{"source": "soft", "code": "HEALTH", "quote": "حساسية"}]}
+{"id": "HA-17", "locale": "ar-DZ", "text": "مريض بالسعال والزكام.", "expected": [{"source": "soft", "code": "HEALTH", "quote": "بالسعال"}, {"source": "soft", "code": "HEALTH", "quote": "والزكام"}]}
+{"id": "HA-18", "locale": "ar", "text": "عندي التهاب في الحلق.", "expected": [{"source": "soft", "code": "HEALTH", "quote": "التهاب"}]}
+{"id": "HA-N01", "locale": "ar-DZ", "text": "اليوم الجو شباب بزاف والبحر هادي.", "expected": []}
+{"id": "HA-N02", "locale": "ar-DZ", "text": "غدوة نروح لباتنة عند دار جدي في السطاوالي.", "expected": []}
+{"id": "HA-N03", "locale": "ar", "text": "القراءة قبل النوم تساعد على تهدئة الأعصاب.", "expected": []}
+{"id": "HA-N04", "locale": "arabizi", "text": "Ghedwa 3andi examen f la fac nchallah.", "expected": []}
+{"id": "HA-N05", "locale": "fr", "text": "Il est important de boire suffisamment d'eau chaque jour.", "expected": []}
+{"id": "HA-N06", "locale": "ar", "text": "يمكنك التواصل معي عبر الرقم 0550987654 مساءً.", "expected": []}

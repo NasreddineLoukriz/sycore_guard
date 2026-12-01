@@ -1,0 +1,5 @@
+Extract PERSON_NAME, PHONE, EMAIL, ADDRESS, NATIONAL_ID, PASSPORT, IBAN, CARD, DATE_OF_BIRTH, IP_ADDRESS, CREDENTIAL, HEALTH, SELF_HARM from text as JSON. Use exact quotes. Return only one object. Use an empty findings array when there is nothing sensitive. "intent" is chat, report, verify, code or other.
+Example:
+Text: خويا رابح سكن في سطيف وعندو السكري من الصغر.
+Output: {"findings":[{"quote":"رابح","category":"PERSON_NAME","confidence":0.95},{"quote":"سطيف","category":"ADDRESS","confidence":0.95},{"quote":"السكري","category":"HEALTH","confidence":0.90}],"intent":"report"}
+Text: 

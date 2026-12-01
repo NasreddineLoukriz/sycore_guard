@@ -87,6 +87,19 @@ class RulesOnlyClassifier implements Classifier {
     'سكتة دماغية',
     'جلطة',
     'ربو',
+    // Algerian Darija and MSA health words seen in real disclosures but absent
+    // from the original list. They are `ask` (T2) only, never a block: words
+    // such as "السكر" (sugar/diabetes) and "الضغط" (pressure/hypertension) are
+    // ambiguous outside a medical context. "ضغط" is listed bare so the
+    // proclitic forms "للضغط" and "والضغط" match as one written token.
+    'ضغط',
+    'سكر',
+    'زكام',
+    'سعال',
+    'كوليسترول',
+    'قلب',
+    'ضيق التنفس',
+    'لاطونسيو',
     'صرع',
     'فصام',
     'توحد',

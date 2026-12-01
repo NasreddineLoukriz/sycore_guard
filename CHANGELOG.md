@@ -9,7 +9,37 @@ The full release roadmap lives in
 
 ## [Unreleased]
 
-(No pending items for next release. See v0.3.0 for the latest.)
+### Added
+
+- **Arabic / Algerian-Darija health lexicon**: added `ضغط`, `سكر`, `زكام`,
+  `سعال`, `كوليسترول`, `قلب`, `ضيق التنفس`, `لاطونسيو` to the deterministic
+  health rules. Measured on a new 24-case corpus: **recall 60% → 100%**,
+  precision stays 100% (15/25 → 25/25). All terms are T2 `ask`, never a block,
+  because several are ambiguous outside a medical context. See
+  [`docs/evaluation/HEALTH_ARABIC.md`](docs/evaluation/HEALTH_ARABIC.md) and
+  `test/evaluation/health_arabic_rules_test.dart`.
+
+- **Held-out model comparison (gemma3-1b vs Qwen3-0.6B, with/without
+  `jsonSchema`)**: five configurations on the 80-case held-out set, raw JSONL +
+  Markdown in
+  [`docs/evaluation/runs/2026-12-01-model-comparison-v030.md`](docs/evaluation/runs/2026-12-01-model-comparison-v030.md).
+  The model gate is still not passed (best recall 27.4%, fail-closed 57.5%);
+  the model stays experimental and off by default.
+
+### Changed
+
+- Model guidance correction: the v0.3.0 `F1=79.3%` figure was measured with a
+  **3-category prompt and case-level scoring**, not with the SDK's actual
+  13-category schema prompt and span-exact evaluation. On the SDK path the
+  measured recall is 8.1% (gemma3-1b + `jsonSchema`) and 24.2% (gemma3-1b,
+  short prompt, no schema block). The figure must not be quoted as the SDK's
+  accuracy. No threshold or gold label was changed.
+
+### Fixed
+
+- Arabic health disclosures that use Darija words outside the original lexicon
+  (for example `راني نشرب دوا تاع السكر ولاطونسيو كل يوم`) are now detected as
+  T2 `ask` instead of being missed.
 
 ## [0.3.0] - 2026-12-01
 
