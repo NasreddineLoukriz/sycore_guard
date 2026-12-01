@@ -1,0 +1,59 @@
+# Changelog
+
+All notable changes to `sycore_guard` are recorded here.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+The full release roadmap lives in
+[`docs/07-خطة-الإصلاحات-والإصدارات.md`](docs/07-خطة-الإصلاحات-والإصدارات.md).
+
+## [Unreleased]
+
+### Planned
+
+- **v0.1.1** — Documentation only: add this changelog and the release roadmap,
+  fix broken `README.md` links (point to `docs/`), correct the test count
+  (212 → 211). No behaviour change.
+- **v0.2.0** — Deterministic rule fixes: IBAN followed by words, credential
+  span boundaries, CONTACT/SSN/ID overlap, `PERSON_NAMED` span stop words,
+  HEALTH/LOCATION false positives. See the acceptance gates in the roadmap.
+- **v0.3.0** — Model extraction: separate held-out set, prompt variants,
+  empty-reply semantics, intent gating, measure the installer's default file.
+  Gate: recall ≥ 60%, precision ≥ 80%, fail-closed ≤ 5%.
+- **v0.4.0** — Thresholds and A17.6 soft-rule downgrade, only after v0.3.0
+  passes and explicit negative evidence exists.
+- **v1.0.0** — Independent native-speaker review and public contract freeze.
+
+## [0.1.0] - 2026-11-30
+
+### Added
+
+- Standalone `sycore_guard` Dart/Flutter package with an engine-agnostic guard.
+- Structured LLM extraction (`StructuredLlmClassifier`), `QuoteVerifier`
+  grounding, and the policy arbiter.
+- `EdgeAiStructuredClassifier` with `ResponseFormat.jsonSchema` and a
+  schema-in-prompt fallback that uses the same verifier.
+- `GuardModelInstaller` for the pinned Qwen3-0.6B `.litertlm` weights.
+- `OnDeviceGuard.fromChat()` for hosts that already own the session.
+- Prompt-injection patterns for Arabic and English; `javascript:` URL detection.
+- Algerian-dialect soft rules (kinship, health, self-harm with negation), plus
+  Darija possessive handling in the credential value match.
+- A36 evaluation corpus (125 cases), rules-only baseline, and a real
+  Qwen3-0.6B run: **0 of 69** gold model spans, 0 false positives, 0
+  fail-closed.
+- Six design documents under `docs/`.
+
+### Changed
+
+- Formal checks remain the effective detector; the model stage is measured but
+  not yet useful as a contextual detector.
+- Test suite: 211 passing tests.
+
+### Known limitations
+
+- The model returns valid JSON with an empty `findings` array for every A36
+  case (silent retrieval failure). It prefers completing the schema over
+  extracting spans.
+- A36 gold labels have not been reviewed by an independent native speaker.
+- The installer's default 613,722,264-byte model file has not been measured;
+  the A36 run used the 344,671,744-byte dynamic variant.
