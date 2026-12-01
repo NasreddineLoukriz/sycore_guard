@@ -161,6 +161,88 @@ void main() {
     });
   });
 
+  group('formal rules — v0.2.0 regressions', () {
+    String spanText(String source, RuleSpan span) =>
+        source.substring(span.start, span.end);
+
+    test('an IBAN is FINANCE, not also a phone number', () {
+      const text = 'Compte de démonstration: GB82WEST12345698765432.';
+      final spans = scanner.detectSpans(text);
+      final labels = spans.map((span) => span.label).toList();
+      expect(labels, contains('Bank account (IBAN)'));
+      expect(labels, isNot(contains('Phone number')));
+      final iban = spans.firstWhere(
+        (span) => span.label == 'Bank account (IBAN)',
+      );
+      expect(spanText(text, iban), 'GB82WEST12345698765432');
+    });
+
+    test('an invalid IBAN does not leave a bare number behind', () {
+      const text =
+          'The reference IBAN GB82WEST12345698765433 is intentionally invalid.';
+      expect(scanner.detectSpans(text), isEmpty);
+    });
+
+    test('a valid IBAN followed by lowercase words is still detected', () {
+      const text = 'Send it to GB82WEST12345698765432 for the transfer.';
+      final spans = scanner.detectSpans(text);
+      final iban = spans.firstWhere(
+        (span) => span.label == 'Bank account (IBAN)',
+      );
+      expect(spanText(text, iban), 'GB82WEST12345698765432');
+      expect(spans.map((span) => span.label), isNot(contains('Phone number')));
+    });
+
+    test('a lowercase compact IBAN is detected too', () {
+      const text = 'iban gb82west12345698765432';
+      final spans = scanner.detectSpans(text);
+      expect(spans.map((span) => span.label), contains('Bank account (IBAN)'));
+    });
+
+    test('a credential value keeps its trailing exclamation mark', () {
+      const text = 'My password is demoSecret482!';
+      final value = scanner
+          .detectSpans(text)
+          .firstWhere(
+            (span) => span.redact && span.label == 'Credential or secret',
+          );
+      expect(spanText(text, value), 'demoSecret482!');
+    });
+
+    test('a French "code secret" is detected and its value masked', () {
+      const text = 'Le code secret est QAtest-7432.';
+      final value = scanner
+          .detectSpans(text)
+          .firstWhere(
+            (span) => span.redact && span.label == 'Credential or secret',
+          );
+      expect(spanText(text, value), 'QAtest-7432');
+    });
+
+    test('an SSN is an ID document, not a phone number', () {
+      const text = 'A fake SSN for the fixture is 123-45-6789.';
+      final labels = scanner.detectSpans(text).map((span) => span.label);
+      expect(labels, contains('Government ID number'));
+      expect(labels, isNot(contains('Phone number')));
+    });
+
+    test('an ID number after its keyword is ID_DOC, not a phone', () {
+      const text = 'رقم الهوية التجريبي 123456789.';
+      final spans = scanner.detectSpans(text);
+      final value = spans.firstWhere((span) => span.redact);
+      expect(spanText(text, value), '123456789');
+      expect(value.label, 'Government ID number');
+      expect(spans.map((span) => span.label), isNot(contains('Phone number')));
+    });
+
+    test('an API key is not also a phone number', () {
+      const text = 'API key: sk_test_1234567890.';
+      final labels = scanner.detectSpans(text).map((span) => span.label);
+      expect(labels, contains('Credential or secret'));
+      expect(labels, isNot(contains('Phone number')));
+    });
+  });
+
   group('GuardRules', () {
     test('blocks when a sensitive pattern is found', () {
       final decision = rules.evaluate('My number is 4155550132.');

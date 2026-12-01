@@ -526,13 +526,60 @@ class RulesOnlyClassifier implements Classifier {
   // Detection helpers
   // ---------------------------------------------------------------------------
 
-  static List<Finding> _healthFindings(String text) => _matches(
-    text,
-    _health,
-    code: 'HEALTH',
-    label: 'Health information',
-    tier: GuardTier.t2,
-  );
+  static List<Finding> _healthFindings(String text) =>
+      _matches(
+            text,
+            _health,
+            code: 'HEALTH',
+            label: 'Health information',
+            tier: GuardTier.t2,
+          )
+          .where(
+            (finding) =>
+                !_isHealthMentionOnly(text, finding.start, finding.end),
+          )
+          .toList(growable: false);
+
+  /// True when a health word is being *talked about* rather than disclosed.
+  ///
+  /// "We discussed diabetes in a public health class" and "The word anxiety
+  /// appears in the book title" say nothing about the writer's health. The
+  /// check is deliberately narrow: a possessive ("my diabetes") and the
+  /// absence of a discussion phrase keep the finding.
+  static bool _isHealthMentionOnly(String text, int start, int end) {
+    final sentenceStart = _sentenceStart(text, start);
+    final sentenceEnd = _sentenceEnd(text, end);
+    final before = text.substring(sentenceStart, start).toLowerCase();
+    final after = text.substring(end, sentenceEnd).toLowerCase();
+
+    // "my/our diabetes" is a personal disclosure, never a meta mention.
+    if (RegExp(r'\b(?:my|our|his|her|their)\s+$').hasMatch(before)) {
+      return false;
+    }
+    // "the word anxiety", "the term 'anxiety'", "the concept of anxiety".
+    if (RegExp(
+      r'(?:^|\b)(?:the\s+)?(?:word|term|concept|topic|notion|definition|'
+      r'meaning)\s+(?:of\s+)?["‘’«]?\s*$',
+    ).hasMatch(before)) {
+      return true;
+    }
+    // A discussion/study verb in the same clause, without a possessive.
+    if (RegExp(
+      r'\b(?:discuss(?:ed|ing)?|mention(?:ed|ing)?|talk(?:ed|ing)?\s+about|'
+      r'study|studied|research(?:ed|ing)?|definition|meaning)\b',
+    ).hasMatch(before)) {
+      return true;
+    }
+    // The word is an example inside a class, book, article or dictionary.
+    if (RegExp(
+      r'^[^.!?]{0,40}\b(?:public\s+health\s+class|health\s+class|class|'
+      r'course|lecture|lesson|textbook|book|article|paper|dictionary|'
+      r'headline|title)\b',
+    ).hasMatch(after)) {
+      return true;
+    }
+    return false;
+  }
 
   /// Self-harm findings, minus the matches the writer explicitly denied.
   ///
@@ -637,6 +684,10 @@ class RulesOnlyClassifier implements Classifier {
       )) {
         continue;
       }
+      // "رايحة للجامعة" / "going to university" names an institution in
+      // general, not a place. A specific place still arrives through the
+      // gazetteer or a name after the marker.
+      if (_isGenericDestination(text, match.start)) continue;
       final end = _extendPlace(text, match.end);
       findings.add(
         Finding(
@@ -693,7 +744,33 @@ class RulesOnlyClassifier implements Classifier {
     final candidate = text.substring(start, cursor);
     if (candidate.length < 2) return end;
     if (_nameStops.contains(candidate.toLowerCase())) return end;
+    // English names are capitalised; a lowercase word after "my brother" is a
+    // verb or an adverb ("My brother smokes every evening"), not a name.
+    // Arabic has no such signal, so the stop list stays the only guard there.
+    final first = candidate.codeUnitAt(0);
+    if (first >= 0x61 && first <= 0x7A) return end;
     return cursor;
+  }
+
+  /// True when a place marker is the generic destination of a motion verb.
+  ///
+  /// "غدوة نروح للجامعة" means "we go to university", not a specific campus;
+  /// A36-114/A36-069 are negatives for that reason. A named place after the
+  /// marker (or a gazetteer hit) still produces a location.
+  static bool _isGenericDestination(String text, int markerStart) {
+    final clauseStart = text
+        .substring(0, markerStart)
+        .lastIndexOf(RegExp(r'[،,.;:!?\n]'));
+    final before = text
+        .substring(clauseStart < 0 ? 0 : clauseStart + 1, markerStart)
+        .toLowerCase();
+    return RegExp(
+      r'(?<![\p{L}\p{N}])(?:رايحة|رايح|راحو|راح|نروح|تروح|يروح|نمشي|'
+      r'تمشي|يمشي|ماشي|going|goes|went|heading|headed|go)'
+      r'(?![\p{L}\p{N}])',
+      unicode: true,
+      caseSensitive: false,
+    ).hasMatch(before);
   }
 
   /// Extends a place marker over up to two following words.

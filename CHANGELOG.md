@@ -11,15 +11,43 @@ The full release roadmap lives in
 
 ### Planned
 
-- **v0.2.0** — Deterministic rule fixes: IBAN followed by words, credential
-  span boundaries, CONTACT/SSN/ID overlap, `PERSON_NAMED` span stop words,
-  HEALTH/LOCATION false positives. See the acceptance gates in the roadmap.
 - **v0.3.0** — Model extraction: separate held-out set, prompt variants,
   empty-reply semantics, intent gating, measure the installer's default file.
   Gate: recall ≥ 60%, precision ≥ 80%, fail-closed ≤ 5%.
 - **v0.4.0** — Thresholds and A17.6 soft-rule downgrade, only after v0.3.0
   passes and explicit negative evidence exists.
 - **v1.0.0** — Independent native-speaker review and public contract freeze.
+
+## [0.2.0] - 2026-12-01
+
+### Fixed
+
+- IBAN detection: a valid IBAN followed by lowercase words is no longer
+  swallowed by the case-insensitive greedy pattern; lowercase compact IBANs
+  are still recognised.
+- Formal span overlap: a phone-shaped run inside an IBAN, card, SSN, e-mail or
+  credential is no longer reported as `CONTACT`.
+- `ID_DOC`: a number appended to an ID keyword without `is`/`هي`
+  (`رقم الهوية التجريبي 123456789`) is now captured as the document value.
+- `CREDENTIAL`: values keep a trailing `!`; the French `code secret … est …`
+  form is recognised.
+- `PERSON_NAMED`: an English kinship term no longer extends over a lowercase
+  verb (`My brother smokes` → `My brother`).
+- `HEALTH`: health words used in a discussion/class/book context are not
+  treated as a personal disclosure, while `my diabetes` still is.
+- `LOCATION`: a generic destination after a motion verb (`نروح للجامعة`) is
+  no longer a location on its own.
+
+### Changed
+
+- A36 rules-only baseline improved from 5 `CONTACT` FP, 25% `CREDENTIAL`
+  recall and 4 HEALTH/LOCATION FP to 100% precision and recall on the same
+  125 cases with unchanged gold labels. This is an in-corpus fit; held-out
+  generalisation is still required before the model gate.
+
+### Tests
+
+- 226 tests (up from 211), including one regression per v0.2.0 defect.
 
 ## [0.1.1] - 2026-12-01
 

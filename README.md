@@ -15,6 +15,20 @@ schema-in-prompt request and applies the same grounding verifier.
 
 ## 🆕 What's New in This Release
 
+### v0.2.0 — deterministic rule fixes
+- 🧩 **Formal spans no longer overlap**: an IBAN/card/SSN/e-mail/credential is
+  not also reported as a phone number.
+- 🏦 **IBANs followed by words** are detected, and invalid IBANs stay silent.
+- 🔐 **Credentials**: trailing `!` is kept, French `code secret … est …` works.
+- 🪪 **ID documents**: numbers appended without `is`/`هي` are captured; a bare
+  14-digit run is no longer a phone.
+- 👤 **People**: `My brother smokes` no longer masks `smokes`; health/location
+  words used as examples (`in a public health class`, `نروح للجامعة`) are not
+  disclosures.
+- 📊 A36 rules-only precision/recall improved on all seven categories, with no
+  gold-label changes. See `docs/evaluation/A36.md` (in-corpus fit; a held-out
+  set is still required before the model gate).
+
 ### API Improvements
 - ✨ **`OnDeviceGuard.fromChat()`**: Wires the guard to a chat the host already owns
   - Useful when the host needs to show install progress, pick a backend, or
@@ -241,7 +255,7 @@ analytics. Do not log original text or `MaskingMap` values.
 ## Tests
 
 ```bash
-flutter test        # 211 tests, no model weights needed
+flutter test        # 226 tests, no model weights needed
 ```
 
 The model stage is exercised through a scripted fake session; the rules,

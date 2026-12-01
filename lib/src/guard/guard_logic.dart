@@ -106,9 +106,17 @@ class SensitiveDataScanner {
     r'(?<!\d)(?:\d[ -]?){12,18}\d(?!\d)',
   );
 
+  // Uppercase on purpose: the optional space before each character must not
+  // let the pattern consume the lowercase word after a valid IBAN
+  // ("GB82…32 for the transfer"). A lowercase compact IBAN is handled by
+  // [_ibanCompact].
   static final RegExp _iban = RegExp(
     r'\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]){10,30}\b',
-    caseSensitive: false,
+  );
+
+  /// A lowercase or mixed compact IBAN with no separators.
+  static final RegExp _ibanCompact = RegExp(
+    r'\b[a-zA-Z]{2}\d{2}[a-zA-Z0-9]{10,30}\b',
   );
 
   static final RegExp _ssn = RegExp(r'\b\d{3}-\d{2}-\d{4}\b');
@@ -123,7 +131,11 @@ class SensitiveDataScanner {
     r'one[\s-]?time\s?(?:code|password)|'
     r'\botp\b|\bpin\b|كلمة\s+(?:المرور|السر)|الرمز\s+السري|'
     r'العبارة\s+السرية|مفتاح\s+سري|رمز\s+التحقق|'
-    r'الباسورد|باسورد|باسوورد|mot\s+de\s+passe|mot\s+de\s+pass)',
+    r'الباسورد|باسورد|باسوورد|mot\s+de\s+passe|mot\s+de\s+pass|'
+    // French also names the value with "code secret" / "code confidentiel",
+    // not only "mot de passe". "code" alone is too generic, so it needs the
+    // qualifier to keep ticket/order codes out of the credential category.
+    r"code\s+(?:secret|confidentiel|d['’]acc[eè]s))",
     caseSensitive: false,
     unicode: true,
   );
@@ -136,8 +148,6 @@ class SensitiveDataScanner {
     unicode: true,
   );
 
-  static final RegExp _digitRun = RegExp(r'\d{4,}');
-
   /// The value that follows a keyword: "password is hunter2", "هي 1234",
   /// "passport number is A1234567". Only an explicit `is`/`=`/`:` (or the
   /// Arabic `هي`/`هو`) makes the next token a value, so "I forgot my password
@@ -147,7 +157,7 @@ class SensitiveDataScanner {
     // The Darija possessive sits between the keyword and the verb
     // ("كلمة السر تاعي هي …"); it belongs to the keyword phrase, not the value.
     r'(?:(?:تاعي|تاعك|تاعو|ديالي|ديالك)\s*)?'
-    r'(?:is|are|was|were|هي|هو|=|:)\s*([^\s,;:]+)',
+    r'(?:is|are|was|were|est|sont|هي|هو|=|:)\s*([^\s,;:]+)',
     caseSensitive: false,
     unicode: true,
   );
@@ -155,6 +165,18 @@ class SensitiveDataScanner {
   static final RegExp _asciiDigit = RegExp(r'[0-9]');
 
   static final RegExp _trailingPunctuation = RegExp(r'[.,;:!?]+$');
+
+  /// Credentials keep a trailing `!`: users routinely put it inside the
+  /// password (`demoSecret482!`), and it is not a sentence boundary in the
+  /// middle of a value. Sentences still lose `.`, `,`, `;`, `:` and `?`.
+  static final RegExp _credentialTrailingPunctuation = RegExp(r'[.,;:?]+$');
+
+  /// The first digit run close to an ID keyword, used when the sentence names
+  /// the document and appends the number without an `is`/`هي` separator
+  /// ("رقم الهوية التجريبي 123456789").
+  static final RegExp _idValueAfterKeyword = RegExp(
+    r'[^.,;:!?\n]{0,40}?(\d{6,})',
+  );
 
   /// Arabic-Indic and Persian digits, which `\d` does not match.
   static final RegExp _nonAsciiDigit = RegExp('[٠-٩۰-۹]');
@@ -234,6 +256,15 @@ class SensitiveDataScanner {
       }
     }
 
+    for (final match in _ibanCompact.allMatches(normalized)) {
+      final raw = match.group(0)!;
+      // The uppercase compact form is already covered by [_iban].
+      if (raw == raw.toUpperCase()) continue;
+      if (ibanValid(raw)) {
+        found.add(RuleSpan('Bank account (IBAN)', match.start, match.end));
+      }
+    }
+
     for (final match in _ssn.allMatches(normalized)) {
       found.add(RuleSpan('Government ID number', match.start, match.end));
     }
@@ -248,24 +279,64 @@ class SensitiveDataScanner {
       found.add(
         RuleSpan('Credential or secret', match.start, match.end, redact: false),
       );
-      final value = _valueSpan(normalized, match.end);
+      final value = _valueSpan(normalized, match.end, keepBang: true);
       if (value != null) {
         found.add(RuleSpan('Credential or secret', value.$1, value.$2));
       }
     }
 
     for (final idMatch in _idWords.allMatches(normalized)) {
-      final label = _digitRun.hasMatch(normalized)
-          ? 'Government ID number'
-          : 'Government ID reference';
+      final value =
+          _valueSpan(normalized, idMatch.end, requireDigit: true) ??
+          _idDigitsAfter(normalized, idMatch.end);
+      final label = value == null
+          ? 'Government ID reference'
+          : 'Government ID number';
       found.add(RuleSpan(label, idMatch.start, idMatch.end, redact: false));
-      final value = _valueSpan(normalized, idMatch.end, requireDigit: true);
       if (value != null) {
         found.add(RuleSpan(label, value.$1, value.$2));
       }
     }
 
-    return found;
+    return _dropOverlaps(found);
+  }
+
+  /// Priority used to remove a weaker span that sits inside a stronger one.
+  ///
+  /// A phone-shaped digit run inside an IBAN, a card, an SSN, an e-mail or a
+  /// credential is evidence of the outer value, not a phone number of its own.
+  static const Map<String, int> _spanPriority = <String, int>{
+    'Bank account (IBAN)': 5,
+    'Payment card number': 5,
+    'Government ID number': 4,
+    'Government ID reference': 4,
+    'Email address': 3,
+    'Credential or secret': 3,
+    'Phone number': 1,
+  };
+
+  static int _priorityOf(RuleSpan span) => _spanPriority[span.label] ?? 0;
+
+  /// Drops every span that another, stronger span fully contains.
+  static List<RuleSpan> _dropOverlaps(List<RuleSpan> spans) {
+    final kept = <RuleSpan>[];
+    final seen = <String>{};
+    for (final span in spans) {
+      if (!seen.add('${span.label}\u0000${span.start}\u0000${span.end}')) {
+        continue;
+      }
+      final containedByStronger = spans.any((other) {
+        if (identical(other, span)) return false;
+        final contains = other.start <= span.start && other.end >= span.end;
+        if (!contains) return false;
+        if (_priorityOf(other) > _priorityOf(span)) return true;
+        // Same priority: keep the wider span, which carries the same evidence.
+        return _priorityOf(other) == _priorityOf(span) &&
+            (other.end - other.start) > (span.end - span.start);
+      });
+      if (!containedByStronger) kept.add(span);
+    }
+    return kept;
   }
 
   /// The span of the secret after a keyword, or null when the text names a
@@ -274,17 +345,33 @@ class SensitiveDataScanner {
     String text,
     int keywordEnd, {
     bool requireDigit = false,
+    bool keepBang = false,
   }) {
     final match = _valueAfterKeyword.firstMatch(text.substring(keywordEnd));
     if (match == null) return null;
     final raw = match.group(1)!;
-    final value = raw.replaceFirst(_trailingPunctuation, '');
+    final value = raw.replaceFirst(
+      keepBang ? _credentialTrailingPunctuation : _trailingPunctuation,
+      '',
+    );
     if (value.isEmpty) return null;
     if (requireDigit && !_asciiDigit.hasMatch(value)) return null;
     // The token is the last thing the pattern matches, so it ends with the
     // whole match; the value may lose trailing sentence punctuation.
     final end = keywordEnd + match.end;
     return (end - raw.length, end - raw.length + value.length);
+  }
+
+  /// A digit run that follows an ID keyword without an `is`/`هي` separator.
+  ///
+  /// Only searches the same clause and the next 40 characters, so a date in a
+  /// later sentence is never read as an identity number.
+  static (int, int)? _idDigitsAfter(String text, int keywordEnd) {
+    final match = _idValueAfterKeyword.firstMatch(text.substring(keywordEnd));
+    if (match == null) return null;
+    final digits = match.group(1)!;
+    final groupEnd = keywordEnd + match.end;
+    return (groupEnd - digits.length, groupEnd);
   }
 
   /// Maps ٠-٩ (U+0660–U+0669) and ۰-۹ (U+06F0–U+06F9) to ASCII digits.
@@ -339,6 +426,15 @@ class SensitiveDataScanner {
         !international &&
         !parenthesised &&
         !digits.startsWith('0')) {
+      return false;
+    }
+    // A bare 14-digit run is an IBAN tail or an order/reference number, not a
+    // phone. Real phone numbers without separators stay at 12 digits or fewer.
+    if (!hasSpace &&
+        !hasSeparator &&
+        !parenthesised &&
+        !international &&
+        digits.length > 12) {
       return false;
     }
     if ((hasSpace || hasSeparator) && digits.length < 9) return false;

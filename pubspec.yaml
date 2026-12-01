@@ -1,6 +1,6 @@
 name: sycore_guard
 description: "SYcore Guard — a keyless egress/ingress guard for AI traffic, with an on-device model stage."
-version: 0.1.1
+version: 0.2.0
 publish_to: none
 
 environment:
