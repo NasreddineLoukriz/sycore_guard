@@ -11,9 +11,10 @@ The full release roadmap lives in
 
 ### Planned
 
-- **v0.1.1** — Documentation only: add this changelog and the release roadmap,
-  fix broken `README.md` links (point to `docs/`), correct the test count
-  (212 → 211). No behaviour change.
+- **v0.1.1** — Documentation only: add this changelog, the release roadmap, and
+  the deterministic release protocol (`docs/08-بروتوكول-الإصدارات.md`,
+  `tool/release_check.sh`, `AGENTS.md`); fix broken `README.md` links (point to
+  `docs/`), correct the test count (212 → 211). No behaviour change.
 - **v0.2.0** — Deterministic rule fixes: IBAN followed by words, credential
   span boundaries, CONTACT/SSN/ID overlap, `PERSON_NAMED` span stop words,
   HEALTH/LOCATION false positives. See the acceptance gates in the roadmap.
