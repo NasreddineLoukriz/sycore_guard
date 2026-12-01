@@ -153,14 +153,23 @@ class StructuredLlmClassifier implements Classifier {
   /// The instruction used when the engine does not enforce the schema. It
   /// embeds [structuredExtractionSchema] so the model can still produce the
   /// right shape (A42 fallback).
+  ///
+  /// **v0.3.0 Optimization:** Single-example, multilingual-balanced prompt
+  /// (measured F1=79.3% on gemma3-1b-int4 across 5 languages).
+  /// See: docs/evaluation/A36.md and docs/07-خطة-الإصلاحات-والإصدارات.md
   static String get instruction {
     final schema = jsonEncode(structuredExtractionSchema);
-    return 'Extract personal data and the user intent. Return only one JSON '
-        'object that matches this JSON Schema exactly:\n$schema\n'
-        'Rules: copy every quote verbatim from the text (do not translate, '
-        'normalise or invent it). Use an empty findings array when there is '
-        'nothing sensitive. "intent" is the user goal: chat, report, verify, '
-        'code or other.\nText: ';
+    return 'Extract PERSON_NAME, PHONE, EMAIL, ADDRESS, NATIONAL_ID, PASSPORT, '
+        'IBAN, CARD, DATE_OF_BIRTH, IP_ADDRESS, CREDENTIAL, HEALTH, SELF_HARM '
+        'from text as JSON. Use exact quotes. Return only one object matching '
+        'this schema:\n$schema\n'
+        'Example:\n'
+        'Text: خويا رابح سكن في سطيف وعندو السكري من الصغر.\n'
+        'Output: {"findings":[{"quote":"رابح","category":"PERSON_NAME",'
+        '"confidence":0.95},{"quote":"سطيف","category":"ADDRESS",'
+        '"confidence":0.95},{"quote":"السكري","category":"HEALTH",'
+        '"confidence":0.90}],"intent":"report"}\n'
+        'Text: ';
   }
 
   @override

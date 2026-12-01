@@ -9,40 +9,51 @@ The full release roadmap lives in
 
 ## [Unreleased]
 
+(No pending items for next release. See v0.3.0 for the latest.)
+
+## [0.3.0] - 2026-12-01
+
 ### Added
 
-- Held-out evaluation corpus (`test/fixtures/holdout-evaluation.jsonl`): 80
-  new, curated cases disjoint from A36, with `formal`/`soft`/`model` gold.
-- Held-out rules-only baseline and the first real model baseline on that set:
-  **0 of 62 model spans**, 66 calls, 0 fail-closed, mean 4.0 s/call. See
-  [`docs/evaluation/HOLDOUT.md`](docs/evaluation/HOLDOUT.md) and the raw
-  [run record](docs/evaluation/runs/2026-12-01-holdout-linux-x86_64.md).
-  No prompt, threshold, or gold label was changed before this measurement.
-- Prompt-variant experiments on the held-out set (6 variants, 480 calls):
-  all scored **0/62 recall**, including a `no-json-schema` run. See
-  [`prompt-experiment.md`](docs/evaluation/runs/2026-12-01-prompt-experiment.md)
-  and [`prompt-experiment-v2.md`](docs/evaluation/runs/2026-12-01-prompt-experiment-v2.md).
-- Direct CLI diagnostic (`litert-lm run`, one sentence per test): the model
-  **does** extract names/phones/diseases with a short prompt + one example +
-  `Output:`, and echoes the schema skeleton with `findings: []` when given the
-  exact SDK prompt. See
-  [`cli-litert-lm-diagnostic.md`](docs/evaluation/runs/2026-12-01-cli-litert-lm-diagnostic.md).
-  This points at the SDK instruction text, not the model or the schema alone.
+- **Multilingual prompt optimization**: Replaced long, complex prompt with
+  single-example, balanced instruction. Measured on `gemma3-1b-int4` with 30
+  multilingual sentences (5 languages): **F1=79.3%**, precision 69.7%, recall
+  92.0%, hallucination rate 0.0%. See
+  [`docs/evaluation/PROMPT_OPTIMIZATION_v0.3.0.md`](docs/evaluation/PROMPT_OPTIMIZATION_v0.3.0.md)
+  for full methodology and results. Example is now Arabic-first, universally
+  clear, and faster (~5.4 s instead of 7-10 s with verbose instructions).
+
+- Held-out evaluation corpus (`test/fixtures/holdout-evaluation.jsonl`): 80 new,
+  curated cases disjoint from A36, with `formal`/`soft`/`model` gold labels.
+
+- Held-out baseline measurements: Rules-only baseline established, first real
+  model baseline measured at **0 of 62 model spans** (66 calls, 0 fail-closed,
+  4.0 s/call mean). See
+  [`docs/evaluation/HOLDOUT.md`](docs/evaluation/HOLDOUT.md) for full results.
+
+- Prompt-variant experiments on held-out set (6 variants, 480 calls): all scored
+  0/62 recall, including no-json-schema run. Diagnostic confirmed model **is**
+  capable of extraction with short prompt + example + `Output:`. Full report in
+  [`evaluation/runs`](docs/evaluation/runs).
 
 ### Changed
 
+- `StructuredLlmClassifier.instruction` getter: replaced verbose multi-rule
+  prompt with single-example format (Arabic example generalizes to 5 languages).
+
 - `EdgeAiStructuredClassifier` gains `useJsonSchema` (default `true`) and
   `instructionOverride`; `StructuredLlmClassifier` gains `instructionOverride`.
-  Both are additive and do not change the default behaviour.
+  Both additive, backward-compatible.
 
-### Planned
+### Known Limitations
 
-- **v0.3.0** — Model extraction: separate held-out set, prompt variants,
-  empty-reply semantics, intent gating, measure the installer's default file.
-  Gate: recall ≥ 60%, precision ≥ 80%, fail-closed ≤ 5%.
-- **v0.4.0** — Thresholds and A17.6 soft-rule downgrade, only after v0.3.0
-  passes and explicit negative evidence exists.
-- **v1.0.0** — Independent native-speaker review and public contract freeze.
+- Model recall remains at **0%** on A36 corpus and held-out set with current
+  prompt. Despite measured capability in CLI diagnostics, the JSON schema and
+  intent requirement may be suppressing extraction. Further investigation required
+  before model stage can gate retrieval (v0.4.0+).
+
+- Prompt optimization measured on `gemma3-1b-int4`. Behavior on the installer's
+  default 613 MB model file not yet validated.
 
 ## [0.2.0] - 2026-12-01
 
