@@ -18,6 +18,22 @@ The full release roadmap lives in
   [`docs/evaluation/HOLDOUT.md`](docs/evaluation/HOLDOUT.md) and the raw
   [run record](docs/evaluation/runs/2026-12-01-holdout-linux-x86_64.md).
   No prompt, threshold, or gold label was changed before this measurement.
+- Prompt-variant experiments on the held-out set (6 variants, 480 calls):
+  all scored **0/62 recall**, including a `no-json-schema` run. See
+  [`prompt-experiment.md`](docs/evaluation/runs/2026-12-01-prompt-experiment.md)
+  and [`prompt-experiment-v2.md`](docs/evaluation/runs/2026-12-01-prompt-experiment-v2.md).
+- Direct CLI diagnostic (`litert-lm run`, one sentence per test): the model
+  **does** extract names/phones/diseases with a short prompt + one example +
+  `Output:`, and echoes the schema skeleton with `findings: []` when given the
+  exact SDK prompt. See
+  [`cli-litert-lm-diagnostic.md`](docs/evaluation/runs/2026-12-01-cli-litert-lm-diagnostic.md).
+  This points at the SDK instruction text, not the model or the schema alone.
+
+### Changed
+
+- `EdgeAiStructuredClassifier` gains `useJsonSchema` (default `true`) and
+  `instructionOverride`; `StructuredLlmClassifier` gains `instructionOverride`.
+  Both are additive and do not change the default behaviour.
 
 ### Planned
 

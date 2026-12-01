@@ -14,11 +14,16 @@ import 'structured_response_format.dart';
 /// The order is fixed:
 ///
 /// 1. ask the model for refusal **before** opening a session
-///    ([InferenceModel.refusalFor]);
+///    ([InferenceModel.refusalFor]) — only when [useJsonSchema] is true.
 /// 2. if the engine refuses the schema, fall back to the same prompt (which
-///    embeds the schema) and the same [QuoteVerifier] (A42);
+///    embeds the schema) and the same [QuoteVerifier] (A42).
 /// 3. every reply passes through [StructuredLlmClassifier], so grounding and
 ///    fail-closed behaviour are identical on both paths (A41).
+///
+/// Set [useJsonSchema] to `false` to bypass the strict schema and send a
+/// free-form prompt instead; the reply still passes through [QuoteVerifier]
+/// grounding (A41). This is useful for probing whether the schema itself is
+/// what suppresses findings on small models.
 ///
 /// The classifier owns the chats it opens and closes each one when the turn
 /// ends. The caller owns [model].
@@ -38,6 +43,8 @@ class EdgeAiStructuredClassifier implements Classifier {
     this.temperature = 0.2,
     this.maxOutputTokens = 512,
     this.systemInstruction,
+    this.instructionOverride,
+    this.useJsonSchema = true,
   });
 
   final InferenceModel model;
@@ -49,6 +56,8 @@ class EdgeAiStructuredClassifier implements Classifier {
   final double temperature;
   final int maxOutputTokens;
   final String? systemInstruction;
+  final String? instructionOverride;
+  final bool useJsonSchema;
 
   late final StructuredLlmClassifier _classifier = StructuredLlmClassifier(
     generate: _generate,
@@ -57,6 +66,7 @@ class EdgeAiStructuredClassifier implements Classifier {
     maxChars: maxChars,
     timeout: timeout,
     modelIntentConfidence: modelIntentConfidence,
+    instructionOverride: instructionOverride,
   );
 
   @override
@@ -67,6 +77,13 @@ class EdgeAiStructuredClassifier implements Classifier {
   String buildPrompt(String text) => _classifier.buildPrompt(text);
 
   Future<String> _generate(String prompt) async {
+    // When useJsonSchema is false, bypass the strict schema entirely and send a
+    // free-form prompt. The reply still passes through QuoteVerifier grounding
+    // in StructuredLlmClassifier.parse (A41).
+    if (!useJsonSchema) {
+      return _generateTurn(prompt, responseFormat: null);
+    }
+
     final format = structuredResponseFormat();
     final refusal = model.refusalFor(format);
     if (refusal != null) {

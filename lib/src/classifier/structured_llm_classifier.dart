@@ -105,6 +105,7 @@ class StructuredLlmClassifier implements Classifier {
     this.maxChars = 1200,
     this.timeout = const Duration(seconds: 20),
     this.modelIntentConfidence = 0.8,
+    this.instructionOverride,
   });
 
   final JsonGenerator generate;
@@ -124,6 +125,12 @@ class StructuredLlmClassifier implements Classifier {
   /// The confidence assigned to an intent returned in the structured reply.
   /// A17.2 only lets a high-confidence model intent act as declared.
   final double modelIntentConfidence;
+
+  /// Optional replacement for the static [instruction]. When set, [buildPrompt]
+  /// uses this instead of the default, so hosts can experiment with prompt
+  /// variants (few-shot, system prompt, revised wording) without forking the
+  /// classifier.
+  final String? instructionOverride;
 
   static const Set<String> _allowedCategories = <String>{
     'PERSON_NAME',
@@ -177,7 +184,7 @@ class StructuredLlmClassifier implements Classifier {
     final truncated = flat.length > maxChars
         ? flat.substring(0, maxChars)
         : flat;
-    return '$instruction$truncated';
+    return '${instructionOverride ?? StructuredLlmClassifier.instruction}$truncated';
   }
 
   /// Parses and grounds one structured reply. Public for tests; no model is
