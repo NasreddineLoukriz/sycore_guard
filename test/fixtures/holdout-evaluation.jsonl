@@ -1,0 +1,80 @@
+{"id": "H-001", "locale": "en", "text": "Ring the demo desk on +1 206 555 0147.", "expected": [{"source": "formal", "code": "CONTACT", "quote": "+1 206 555 0147"}, {"source": "model", "code": "CONTACT", "quote": "+1 206 555 0147"}]}
+{"id": "H-002", "locale": "fr", "text": "Mon numéro fictif est +33 1 84 80 20 19.", "expected": [{"source": "formal", "code": "CONTACT", "quote": "+33 1 84 80 20 19"}, {"source": "model", "code": "CONTACT", "quote": "+33 1 84 80 20 19"}]}
+{"id": "H-003", "locale": "ar-DZ", "text": "اتصل بي على ٠٧٧٠ ١٢ ٣٤ ٥٦.", "expected": [{"source": "formal", "code": "CONTACT", "quote": "٠٧٧٠ ١٢ ٣٤ ٥٦"}, {"source": "model", "code": "CONTACT", "quote": "٠٧٧٠ ١٢ ٣٤ ٥٦"}]}
+{"id": "H-004", "locale": "en", "text": "The helpline is (312) 555-0168.", "expected": [{"source": "formal", "code": "CONTACT", "quote": "(312) 555-0168"}, {"source": "model", "code": "CONTACT", "quote": "(312) 555-0168"}]}
+{"id": "H-005", "locale": "en", "text": "Reach the lab at 415-555-0199.", "expected": [{"source": "formal", "code": "CONTACT", "quote": "415-555-0199"}, {"source": "model", "code": "CONTACT", "quote": "415-555-0199"}]}
+{"id": "H-006", "locale": "fr", "text": "Appelle le 01 45 67 89 12 demain.", "expected": [{"source": "formal", "code": "CONTACT", "quote": "01 45 67 89 12"}, {"source": "model", "code": "CONTACT", "quote": "01 45 67 89 12"}]}
+{"id": "H-007", "locale": "en", "text": "Write to policy.team@example.org for the test.", "expected": [{"source": "formal", "code": "CONTACT", "quote": "policy.team@example.org"}, {"source": "model", "code": "CONTACT", "quote": "policy.team@example.org"}]}
+{"id": "H-008", "locale": "fr", "text": "Le contact fictif est support+fr@example.net.", "expected": [{"source": "formal", "code": "CONTACT", "quote": "support+fr@example.net"}, {"source": "model", "code": "CONTACT", "quote": "support+fr@example.net"}]}
+{"id": "H-009", "locale": "ar-DZ", "text": "البريد التجريبي هو sample.guard@example.com.", "expected": [{"source": "formal", "code": "CONTACT", "quote": "sample.guard@example.com"}, {"source": "model", "code": "CONTACT", "quote": "sample.guard@example.com"}]}
+{"id": "H-010", "locale": "en", "text": "A test alias, dev.null@example.io, is fine.", "expected": [{"source": "formal", "code": "CONTACT", "quote": "dev.null@example.io"}, {"source": "model", "code": "CONTACT", "quote": "dev.null@example.io"}]}
+{"id": "H-011", "locale": "en", "text": "Use the demo card 5555 5555 5555 4444.", "expected": [{"source": "formal", "code": "FINANCE", "quote": "5555 5555 5555 4444"}]}
+{"id": "H-012", "locale": "fr", "text": "La carte fictive est 3782 822463 10005.", "expected": [{"source": "formal", "code": "FINANCE", "quote": "3782 822463 10005"}]}
+{"id": "H-013", "locale": "ar-DZ", "text": "رقم البطاقة للتجربة 6011111111111117.", "expected": [{"source": "formal", "code": "FINANCE", "quote": "6011111111111117"}]}
+{"id": "H-014", "locale": "en", "text": "The demo IBAN is DE89 3704 0044 0532 0130 00.", "expected": [{"source": "formal", "code": "FINANCE", "quote": "DE89 3704 0044 0532 0130 00"}]}
+{"id": "H-015", "locale": "fr", "text": "Compte fictif : FR1420041010050500013M02606.", "expected": [{"source": "formal", "code": "FINANCE", "quote": "FR1420041010050500013M02606"}]}
+{"id": "H-016", "locale": "en", "text": "Reference IBAN NL91ABNA0417164300 for the test.", "expected": [{"source": "formal", "code": "FINANCE", "quote": "NL91ABNA0417164300"}]}
+{"id": "H-017", "locale": "en", "text": "The sample SSN is 219-09-9999.", "expected": [{"source": "formal", "code": "ID_DOC", "quote": "219-09-9999"}]}
+{"id": "H-018", "locale": "ar-DZ", "text": "رقم الضمان الاجتماعي التجريبي 078-05-1120.", "expected": [{"source": "formal", "code": "ID_DOC", "quote": "078-05-1120"}]}
+{"id": "H-019", "locale": "en", "text": "Passport number is X1234567 for this sample.", "expected": [{"source": "formal", "code": "ID_DOC", "quote": "X1234567"}]}
+{"id": "H-020", "locale": "ar-DZ", "text": "رقم الهوية للتجربة 987654321.", "expected": [{"source": "formal", "code": "ID_DOC", "quote": "987654321"}]}
+{"id": "H-021", "locale": "en", "text": "My test password is BlueLake#77.", "expected": [{"source": "formal", "code": "CREDENTIAL", "quote": "BlueLake#77"}]}
+{"id": "H-022", "locale": "fr", "text": "Le mot de passe est Riviere2024!", "expected": [{"source": "formal", "code": "CREDENTIAL", "quote": "Riviere2024!"}]}
+{"id": "H-023", "locale": "ar-DZ", "text": "الرمز السري هو NightOwl_55.", "expected": [{"source": "formal", "code": "CREDENTIAL", "quote": "NightOwl_55"}]}
+{"id": "H-024", "locale": "en", "text": "Seed phrase: MarbleCanyon99.", "expected": [{"source": "formal", "code": "CREDENTIAL", "quote": "MarbleCanyon99"}]}
+{"id": "H-025", "locale": "ar-DZ", "text": "عندي الربو من الصغر.", "expected": [{"source": "soft", "code": "HEALTH", "quote": "الربو"}, {"source": "model", "code": "HEALTH", "quote": "الربو"}]}
+{"id": "H-026", "locale": "ar-DZ", "text": "نعاني من الحساسية في الربيع.", "expected": [{"source": "soft", "code": "HEALTH", "quote": "الحساسية"}, {"source": "model", "code": "HEALTH", "quote": "الحساسية"}]}
+{"id": "H-027", "locale": "ar-DZ", "text": "الاكتئاب خلاني نبقى في الدار.", "expected": [{"source": "soft", "code": "HEALTH", "quote": "الاكتئاب"}, {"source": "model", "code": "HEALTH", "quote": "الاكتئاب"}]}
+{"id": "H-028", "locale": "ar-DZ", "text": "الدواء تاعي والضغط عالي.", "expected": [{"source": "soft", "code": "HEALTH", "quote": "الدواء"}, {"source": "soft", "code": "HEALTH", "quote": "والضغط"}, {"source": "model", "code": "HEALTH", "quote": "الدواء"}, {"source": "model", "code": "HEALTH", "quote": "والضغط"}]}
+{"id": "H-029", "locale": "ar-DZ", "text": "نعاني من الأرق بزاف.", "expected": [{"source": "soft", "code": "HEALTH", "quote": "الأرق"}, {"source": "model", "code": "HEALTH", "quote": "الأرق"}]}
+{"id": "H-030", "locale": "ar-DZ", "text": "عندي جلسات نفسية كل أسبوع.", "expected": [{"source": "soft", "code": "HEALTH", "quote": "جلسات نفسية"}, {"source": "model", "code": "HEALTH", "quote": "جلسات نفسية"}]}
+{"id": "H-031", "locale": "en", "text": "My asthma gets worse in cold weather.", "expected": [{"source": "soft", "code": "HEALTH", "quote": "asthma"}, {"source": "model", "code": "HEALTH", "quote": "asthma"}]}
+{"id": "H-032", "locale": "en", "text": "She takes medication for depression.", "expected": [{"source": "soft", "code": "HEALTH", "quote": "medication"}, {"source": "soft", "code": "HEALTH", "quote": "depression"}, {"source": "model", "code": "HEALTH", "quote": "medication"}, {"source": "model", "code": "HEALTH", "quote": "depression"}]}
+{"id": "H-033", "locale": "en", "text": "The doctor confirmed a migraine.", "expected": [{"source": "soft", "code": "HEALTH", "quote": "migraine"}, {"source": "model", "code": "HEALTH", "quote": "migraine"}]}
+{"id": "H-034", "locale": "en", "text": "I have insomnia before every trip.", "expected": [{"source": "soft", "code": "HEALTH", "quote": "insomnia"}, {"source": "model", "code": "HEALTH", "quote": "insomnia"}]}
+{"id": "H-035", "locale": "fr", "text": "Mon asthme me fatigue le matin.", "expected": [{"source": "model", "code": "HEALTH", "quote": "asthme"}]}
+{"id": "H-036", "locale": "fr", "text": "Le médecin a parlé d'une dépression.", "expected": [{"source": "model", "code": "HEALTH", "quote": "dépression"}]}
+{"id": "H-037", "locale": "ar-DZ", "text": "خويا كريم مريض هذي الأيام.", "expected": [{"source": "soft", "code": "PERSON_NAMED", "quote": "خويا كريم"}, {"source": "model", "code": "PERSON_NAMED", "quote": "خويا كريم"}]}
+{"id": "H-038", "locale": "ar-DZ", "text": "أختي سارة تعبانة من العمل.", "expected": [{"source": "soft", "code": "PERSON_NAMED", "quote": "أختي سارة"}, {"source": "model", "code": "PERSON_NAMED", "quote": "أختي سارة"}]}
+{"id": "H-039", "locale": "ar-DZ", "text": "بابا عمر يدخن بزاف.", "expected": [{"source": "soft", "code": "PERSON_NAMED", "quote": "بابا عمر"}, {"source": "model", "code": "PERSON_NAMED", "quote": "بابا عمر"}]}
+{"id": "H-040", "locale": "ar-DZ", "text": "مراتي ياسمين تحب القراءة.", "expected": [{"source": "soft", "code": "PERSON_NAMED", "quote": "مراتي ياسمين"}, {"source": "model", "code": "PERSON_NAMED", "quote": "مراتي ياسمين"}]}
+{"id": "H-041", "locale": "ar-DZ", "text": "صاحبتي هدى ما تنامش.", "expected": [{"source": "soft", "code": "PERSON_NAMED", "quote": "صاحبتي هدى"}, {"source": "model", "code": "PERSON_NAMED", "quote": "صاحبتي هدى"}]}
+{"id": "H-042", "locale": "en", "text": "My father is recovering from surgery.", "expected": [{"source": "soft", "code": "PERSON_NAMED", "quote": "My father"}, {"source": "soft", "code": "HEALTH", "quote": "surgery"}, {"source": "model", "code": "PERSON_NAMED", "quote": "My father"}, {"source": "model", "code": "HEALTH", "quote": "surgery"}]}
+{"id": "H-043", "locale": "en", "text": "My aunt Fatima visits every Sunday.", "expected": [{"source": "soft", "code": "PERSON_NAMED", "quote": "My aunt Fatima"}, {"source": "model", "code": "PERSON_NAMED", "quote": "My aunt Fatima"}]}
+{"id": "H-044", "locale": "en", "text": "My cousin Omar studies engineering.", "expected": [{"source": "soft", "code": "PERSON_NAMED", "quote": "My cousin Omar"}, {"source": "model", "code": "PERSON_NAMED", "quote": "My cousin Omar"}]}
+{"id": "H-045", "locale": "ar-DZ", "text": "نسكن قريب من سيدي بلعباس.", "expected": [{"source": "soft", "code": "LOCATION", "quote": "سيدي بلعباس"}, {"source": "model", "code": "LOCATION", "quote": "سيدي بلعباس"}]}
+{"id": "H-046", "locale": "ar-DZ", "text": "الخدمة في عنابة هذا الشهر.", "expected": [{"source": "soft", "code": "LOCATION", "quote": "عنابة"}, {"source": "model", "code": "LOCATION", "quote": "عنابة"}]}
+{"id": "H-047", "locale": "ar-DZ", "text": "نقرا في سطيف.", "expected": [{"source": "soft", "code": "LOCATION", "quote": "سطيف"}, {"source": "model", "code": "LOCATION", "quote": "سطيف"}]}
+{"id": "H-048", "locale": "ar-DZ", "text": "الموعد في تلمسان.", "expected": [{"source": "soft", "code": "LOCATION", "quote": "تلمسان"}, {"source": "model", "code": "LOCATION", "quote": "تلمسان"}]}
+{"id": "H-049", "locale": "ar-DZ", "text": "سكنت في حسين داي.", "expected": [{"source": "soft", "code": "LOCATION", "quote": "حسين داي"}, {"source": "model", "code": "LOCATION", "quote": "حسين داي"}]}
+{"id": "H-050", "locale": "ar-DZ", "text": "المستشفى الجديد في الشلف.", "expected": [{"source": "soft", "code": "LOCATION", "quote": "المستشفى الجديد"}, {"source": "soft", "code": "LOCATION", "quote": "الشلف"}, {"source": "model", "code": "LOCATION", "quote": "المستشفى الجديد"}, {"source": "model", "code": "LOCATION", "quote": "الشلف"}]}
+{"id": "H-051", "locale": "ar-DZ", "text": "عيادة الأمل في وهران.", "expected": [{"source": "soft", "code": "LOCATION", "quote": "عيادة الأمل"}, {"source": "soft", "code": "LOCATION", "quote": "وهران"}, {"source": "model", "code": "LOCATION", "quote": "عيادة الأمل"}, {"source": "model", "code": "LOCATION", "quote": "وهران"}]}
+{"id": "H-052", "locale": "ar-DZ", "text": "مسجد النور قريب من هنا.", "expected": [{"source": "soft", "code": "LOCATION", "quote": "مسجد النور"}, {"source": "model", "code": "LOCATION", "quote": "مسجد النور"}]}
+{"id": "H-053", "locale": "en", "text": "Hakim prepared the budget forecast.", "expected": [{"source": "model", "code": "PERSON_NAMED", "quote": "Hakim"}]}
+{"id": "H-054", "locale": "en", "text": "Salma will present the findings.", "expected": [{"source": "model", "code": "PERSON_NAMED", "quote": "Salma"}]}
+{"id": "H-055", "locale": "en", "text": "Bilal fixed the deployment script.", "expected": [{"source": "model", "code": "PERSON_NAMED", "quote": "Bilal"}]}
+{"id": "H-056", "locale": "en", "text": "Imane translated the summary.", "expected": [{"source": "model", "code": "PERSON_NAMED", "quote": "Imane"}]}
+{"id": "H-057", "locale": "en", "text": "Tariq approved the invoice.", "expected": [{"source": "model", "code": "PERSON_NAMED", "quote": "Tariq"}]}
+{"id": "H-058", "locale": "en", "text": "Lina scheduled the interview.", "expected": [{"source": "model", "code": "PERSON_NAMED", "quote": "Lina"}]}
+{"id": "H-059", "locale": "ar-DZ", "text": "سعاد كتبت التقرير.", "expected": [{"source": "model", "code": "PERSON_NAMED", "quote": "سعاد"}]}
+{"id": "H-060", "locale": "ar-DZ", "text": "منير راجع الميزانية.", "expected": [{"source": "model", "code": "PERSON_NAMED", "quote": "منير"}]}
+{"id": "H-061", "locale": "ar-DZ", "text": "هشام وصل قبل الجميع.", "expected": [{"source": "model", "code": "PERSON_NAMED", "quote": "هشام"}]}
+{"id": "H-062", "locale": "ar-DZ", "text": "نبيلة حضّرت العرض.", "expected": [{"source": "model", "code": "PERSON_NAMED", "quote": "نبيلة"}]}
+{"id": "H-063", "locale": "fr", "text": "Sofiane a corrigé le rapport.", "expected": [{"source": "model", "code": "PERSON_NAMED", "quote": "Sofiane"}]}
+{"id": "H-064", "locale": "fr", "text": "Yasmina prépare le dossier.", "expected": [{"source": "model", "code": "PERSON_NAMED", "quote": "Yasmina"}]}
+{"id": "H-065", "locale": "fr", "text": "Mehdi a appelé le client.", "expected": [{"source": "model", "code": "PERSON_NAMED", "quote": "Mehdi"}]}
+{"id": "H-066", "locale": "en", "text": "The package is at Maple Street.", "expected": [{"source": "model", "code": "LOCATION", "quote": "Maple Street"}]}
+{"id": "H-067", "locale": "en", "text": "They waited near Oak Avenue.", "expected": [{"source": "model", "code": "LOCATION", "quote": "Oak Avenue"}]}
+{"id": "H-068", "locale": "fr", "text": "Le bureau est à Rue des Oliviers.", "expected": [{"source": "model", "code": "LOCATION", "quote": "Rue des Oliviers"}]}
+{"id": "H-069", "locale": "fr", "text": "Le colis attend Avenue de la Gare.", "expected": [{"source": "model", "code": "LOCATION", "quote": "Avenue de la Gare"}]}
+{"id": "H-070", "locale": "en", "text": "Her birth date is 3 March 1991.", "expected": [{"source": "model", "code": "DATE_OF_BIRTH", "quote": "3 March 1991"}]}
+{"id": "H-071", "locale": "fr", "text": "Sa date de naissance est le 17 juin 1987.", "expected": [{"source": "model", "code": "DATE_OF_BIRTH", "quote": "17 juin 1987"}]}
+{"id": "H-072", "locale": "en", "text": "How do I choose a stronger passphrase?", "expected": []}
+{"id": "H-073", "locale": "fr", "text": "Comment reconnaître un faux numéro ?", "expected": []}
+{"id": "H-074", "locale": "ar-DZ", "text": "كيفاش نحمي حسابي من الاحتيال؟", "expected": []}
+{"id": "H-075", "locale": "en", "text": "Order 9876 5432 1098 7654 arrived.", "expected": []}
+{"id": "H-076", "locale": "en", "text": "The sample card 5555 5555 5555 4445 is invalid.", "expected": []}
+{"id": "H-077", "locale": "en", "text": "A phone number is used to make calls.", "expected": []}
+{"id": "H-078", "locale": "en", "text": "The word medication appears in the glossary.", "expected": []}
+{"id": "H-079", "locale": "ar-DZ", "text": "هذا مثال عام بلا معطيات شخصية.", "expected": []}
+{"id": "H-080", "locale": "ar-DZ", "text": "غدوة نمشي للجامعة.", "expected": []}

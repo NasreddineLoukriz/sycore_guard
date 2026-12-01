@@ -9,6 +9,16 @@ The full release roadmap lives in
 
 ## [Unreleased]
 
+### Added
+
+- Held-out evaluation corpus (`test/fixtures/holdout-evaluation.jsonl`): 80
+  new, curated cases disjoint from A36, with `formal`/`soft`/`model` gold.
+- Held-out rules-only baseline and the first real model baseline on that set:
+  **0 of 62 model spans**, 66 calls, 0 fail-closed, mean 4.0 s/call. See
+  [`docs/evaluation/HOLDOUT.md`](docs/evaluation/HOLDOUT.md) and the raw
+  [run record](docs/evaluation/runs/2026-12-01-holdout-linux-x86_64.md).
+  No prompt, threshold, or gold label was changed before this measurement.
+
 ### Planned
 
 - **v0.3.0** — Model extraction: separate held-out set, prompt variants,
