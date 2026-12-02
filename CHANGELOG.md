@@ -9,6 +9,8 @@ The full release roadmap lives in
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-02
+
 ### Added
 
 - **Behavior-defining pipeline diagram**
