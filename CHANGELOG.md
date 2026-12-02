@@ -11,6 +11,18 @@ The full release roadmap lives in
 
 ### Added
 
+- **Behavior-defining pipeline diagram**
+  ([`docs/diagrams/guard-pipeline.drawio`](docs/diagrams/guard-pipeline.drawio)):
+  five editable draw.io pages covering the egress pipeline, the eight arbiter
+  rules, the structured model path and its measured gate, the category/action
+  contract, and the end-to-end host/cloud cycle. It is a normative spec for
+  v0.3.0: implemented, experimental, and unimplemented paths are marked
+  separately (A17.6/A17.8 and the missing ingress `reasonCode` are declared as
+  gaps, not as working behavior). A synchronization test
+  (`test/docs/behavior_diagram_test.dart`) fails when the diagram and the
+  `GuardAction`/`GuardReason` enums, rule list, or page list drift apart. No
+  runtime behavior changed.
+
 - **Arabic / Algerian-Darija health lexicon**: added `ضغط`, `سكر`, `زكام`,
   `سعال`, `كوليسترول`, `قلب`, `ضيق التنفس`, `لاطونسيو` to the deterministic
   health rules. Measured on a new 24-case corpus: **recall 60% → 100%**,
@@ -25,6 +37,15 @@ The full release roadmap lives in
   [`docs/evaluation/runs/2026-12-01-model-comparison-v030.md`](docs/evaluation/runs/2026-12-01-model-comparison-v030.md).
   The model gate is still not passed (best recall 27.4%, fail-closed 57.5%);
   the model stays experimental and off by default.
+
+- **decima-pii v0.2.1 Phase 0 measurement** on the same 80 + 24 cases:
+  10 labels (no HEALTH/CREDENTIAL/SELF_HARM), 23/9/39 model-only
+  (P 71.9%, R 37.1%), 0 fail-closed, 6.83 ms/call warm, 839 ms cold load,
+  +304 MB RSS. Merged rules-first, it adds **15 spans** (13 bare names + 2
+  dates of birth), costs **one** extra `ask` (Luhn-invalid card), and does not
+  help `LOCATION` (0/14) or health. The official v0.3.0 gate is not passed, so
+  nothing enters the default path. See
+  [`docs/evaluation/runs/2026-12-02-decima-pii-phase0.md`](docs/evaluation/runs/2026-12-02-decima-pii-phase0.md).
 
 ### Changed
 

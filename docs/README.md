@@ -16,6 +16,8 @@
 | [`API.md`](API.md) | عقد الواجهة العامة ودليل الدمج للمضيف | تريد كتابة تكامل عملي خطوة بخطوة |
 | [`evaluation/A36.md`](evaluation/A36.md) | مجموعة قياس A36، baseline القواعد، ونتيجة النموذج الحي | تريد مراجعة العتبات أو دقة الكواشف |
 | [`evaluation/HOLDOUT.md`](evaluation/HOLDOUT.md) | مجموعة التحقق الخارجية (80 حالة) وbaseline النموذج قبل بوابة v0.3.0 | تريد قياس التعميم أو مراجعة بوابة النموذج |
+| [`evaluation/runs/2026-12-02-decima-pii-phase0.md`](evaluation/runs/2026-12-02-decima-pii-phase0.md) | Phase 0 لـdecima-pii v0.2.1: 10 فئات، القواعد+النموذج، البوابة، والقرار المقترح | تريد معرفة هل يدخل decima المسار الافتراضي |
+| [`diagrams/guard-pipeline.drawio`](diagrams/guard-pipeline.drawio) | مخطط سلوكي متعدد الصفحات: المسار، المحكّم، بوابة النموذج، الفجوات | تريد مرجعًا بصريًا مطابقًا للتنفيذ أو تعدّله يدويًا |
 
 سجل التغييرات لكل إصدار في [`../CHANGELOG.md`](../CHANGELOG.md).
 
