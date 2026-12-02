@@ -47,6 +47,26 @@ The full release roadmap lives in
   nothing enters the default path. See
   [`docs/evaluation/runs/2026-12-02-decima-pii-phase0.md`](docs/evaluation/runs/2026-12-02-decima-pii-phase0.md).
 
+- **French health terms + Latin-script street addresses + kinship-to-T3
+  promotion by health (v0.4.0-rc)**: `_healthFrench` adds `asthme`,
+  `dépression` (accents included); `_addressEn`/`_addressFr` cover
+  `Maple Street`, `Oak Avenue`, `Rue des Oliviers`, `Avenue de la Gare`,
+  `Willow Lane`, `Cedar Crescent`, `Rue des Lilas`; and a kinship term tied to
+  a health disclosure about someone else now yields `PERSON_NAMED`/T3 while a
+  first-person marker before the health term keeps it `PERSON_GENERIC`/T4.
+  Measured before/after with zero new false positives: holdout ALL 54/0/22 →
+  61/0/15 (P 100%, R 71.1% → 80.3%), A36 LOCATION 10/3/0 → 13/0/0, health
+  25/25 unchanged. See
+  [`docs/evaluation/HOLDOUT.md`](docs/evaluation/HOLDOUT.md) and
+  [`docs/evaluation/A36.md`](docs/evaluation/A36.md).
+
+- **Detection-coverage (any-source) section in the A36 report**: the evaluator
+  now also prints per-category and `ALL` metrics that score every actionable
+  gold span against every actionable span any source produced, deduplicated
+  the way `Pseudonymizer._merge` does. This is the number a user experiences
+  when a rule absorbs a model-labelled span; the source-strict
+  `Source/category` table is unchanged.
+
 ### Changed
 
 - Model guidance correction: the v0.3.0 `F1=79.3%` figure was measured with a

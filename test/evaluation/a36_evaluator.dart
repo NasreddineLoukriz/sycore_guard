@@ -107,11 +107,19 @@ class A36Report {
   A36Report({
     required this.caseCount,
     required this.metrics,
+    required this.coverage,
     required this.mismatches,
   });
 
   final int caseCount;
   final Map<String, A36Metric> metrics;
+
+  /// Product-level view: every actionable gold span against every span the
+  /// available sources produced, regardless of which source the corpus
+  /// attributed it to. `ALL` is the union across categories. This is the
+  /// number a user experiences; `metrics` stays source-strict so a rule that
+  /// absorbs a model-labelled span is still visible as a source change.
+  final Map<String, A36Metric> coverage;
   final List<String> mismatches;
 
   String toMarkdown() {
@@ -126,6 +134,28 @@ class A36Report {
         '${metric.falseNegative} | ${_percent(metric.precision)} | '
         '${_percent(metric.recall)} | ${_percent(metric.f1)} |',
       );
+    }
+    if (coverage.isNotEmpty) {
+      out
+        ..writeln()
+        ..writeln('### Detection coverage (any source)')
+        ..writeln()
+        ..writeln('| Category | TP | FP | FN | Precision | Recall | F1 |')
+        ..writeln('|---|---:|---:|---:|---:|---:|---:|');
+      final keys = coverage.keys.toList()
+        ..sort((a, b) {
+          if (a == 'ALL') return 1;
+          if (b == 'ALL') return -1;
+          return a.compareTo(b);
+        });
+      for (final key in keys) {
+        final metric = coverage[key]!;
+        out.writeln(
+          '| $key | ${metric.truePositive} | ${metric.falsePositive} | '
+          '${metric.falseNegative} | ${_percent(metric.precision)} | '
+          '${_percent(metric.recall)} | ${_percent(metric.f1)} |',
+        );
+      }
     }
     if (mismatches.isNotEmpty) {
       out
@@ -159,8 +189,10 @@ class A36Evaluator {
     List<A36Case> cases, {
     Classifier softClassifier = const RulesOnlyClassifier(),
     Classifier? modelClassifier,
+    Set<String>? categories,
   }) async {
     final metrics = <String, A36Metric>{};
+    final coverage = <String, A36Metric>{};
     final mismatches = <String>[];
 
     for (final example in cases) {
@@ -177,23 +209,28 @@ class A36Evaluator {
                 .where((finding) => finding.source == FindingSource.model)
                 .toList(growable: false);
 
-      _score(metrics, mismatches, example, FindingSource.formal, formal);
-      _score(metrics, mismatches, example, FindingSource.soft, soft);
+      _score(metrics, example, FindingSource.formal, formal);
+      _score(metrics, example, FindingSource.soft, soft);
       if (modelClassifier != null) {
-        _score(metrics, mismatches, example, FindingSource.model, model);
+        _score(metrics, example, FindingSource.model, model);
       }
+      _scoreCoverage(coverage, mismatches, example, <Finding>[
+        ...formal,
+        ...soft,
+        ...model,
+      ], categories);
     }
 
     return A36Report(
       caseCount: cases.length,
       metrics: metrics,
+      coverage: coverage,
       mismatches: List<String>.unmodifiable(mismatches),
     );
   }
 
   static void _score(
     Map<String, A36Metric> allMetrics,
-    List<String> mismatches,
     A36Case example,
     FindingSource source,
     List<Finding> detected,
@@ -237,13 +274,70 @@ class A36Evaluator {
       final fp = actualForCode.difference(expectedForCode).length;
       final fn = expectedForCode.difference(actualForCode).length;
       metric.add(tp: tp, fp: fp, fn: fn);
+    }
+  }
+
+  /// Scores every actionable gold span against every actionable span the
+  /// available sources produced, ignoring the source the corpus attributed it
+  /// to. Duplicate detections (same code and span from two sources) count once,
+  /// mirroring the masking merge. Its mismatches are the product-level errors:
+  /// a span attributed to the "wrong" source is not an error once another
+  /// source catches it.
+  static void _scoreCoverage(
+    Map<String, A36Metric> coverage,
+    List<String> mismatches,
+    A36Case example,
+    List<Finding> detected,
+    Set<String>? categories,
+  ) {
+    final expected = <String, Set<String>>{};
+    for (final item in example.expected) {
+      if (categories != null && !categories.contains(item.code)) continue;
+      final spans = expected.putIfAbsent(item.code, () => <String>{});
+      for (final start in _allOccurrences(example.text, item.quote)) {
+        spans.add(_spanKey(item.code, start, start + item.quote.length));
+      }
+    }
+
+    final actual = <String, Set<String>>{};
+    for (final finding in detected) {
+      if (categories != null && !categories.contains(finding.code)) continue;
+      if (!finding.redact ||
+          finding.tier == GuardTier.t4 ||
+          finding.code == 'SELF_HARM') {
+        continue;
+      }
+      actual
+          .putIfAbsent(finding.code, () => <String>{})
+          .add(_spanKey(finding.code, finding.start, finding.end));
+    }
+
+    final codes = <String>{...expected.keys, ...actual.keys};
+    var totalTp = 0;
+    var totalFp = 0;
+    var totalFn = 0;
+    for (final code in codes) {
+      final gold = expected[code] ?? const <String>{};
+      final found = actual[code] ?? const <String>{};
+      final tp = gold.intersection(found).length;
+      final fp = found.difference(gold).length;
+      final fn = gold.difference(found).length;
+      coverage.putIfAbsent(code, A36Metric.new).add(tp: tp, fp: fp, fn: fn);
       if (fp > 0 || fn > 0) {
         mismatches.add(
-          '| ${example.id} | ${source.name}/$code | '
-          '${_displaySpans(expectedForCode, example.text)} | '
-          '${_displaySpans(actualForCode, example.text)} |',
+          '| ${example.id} | any/$code | '
+          '${_displaySpans(gold, example.text)} | '
+          '${_displaySpans(found, example.text)} |',
         );
       }
+      totalTp += tp;
+      totalFp += fp;
+      totalFn += fn;
+    }
+    if (codes.isNotEmpty) {
+      coverage
+          .putIfAbsent('ALL', A36Metric.new)
+          .add(tp: totalTp, fp: totalFp, fn: totalFn);
     }
   }
 

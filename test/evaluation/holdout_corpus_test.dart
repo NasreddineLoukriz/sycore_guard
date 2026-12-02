@@ -39,7 +39,8 @@ void main() {
     int count(FindingSource source) => cases.fold<int>(
       0,
       (total, example) =>
-          total + example.expected.where((gold) => gold.source == source).length,
+          total +
+          example.expected.where((gold) => gold.source == source).length,
     );
     expect(count(FindingSource.formal), 24);
     expect(count(FindingSource.soft), 31);
@@ -57,6 +58,9 @@ void main() {
     expect(report.metrics.keys, contains('soft/PERSON_NAMED'));
     expect(report.metrics.keys, contains('soft/LOCATION'));
     expect(report.metrics.keys, isNot(contains('model/PERSON_NAMED')));
+    expect(report.coverage.keys, contains('ALL'));
+    expect(report.coverage.keys, contains('HEALTH'));
+    expect(report.coverage.keys, contains('LOCATION'));
 
     // ignore: avoid_print
     print(

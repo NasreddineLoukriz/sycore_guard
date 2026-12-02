@@ -50,6 +50,98 @@ void main() {
     });
   });
 
+  group('French health vocabulary', () {
+    for (final text in [
+      'Mon asthme me fatigue le matin.',
+      "Le médecin a parlé d'une dépression.",
+    ]) {
+      test('“$text” is HEALTH', () async {
+        final result = await classifier.classify(text);
+        expect(
+          result.findings.map((finding) => finding.code),
+          contains('HEALTH'),
+        );
+        expect(result.tier, GuardTier.t2);
+      });
+    }
+  });
+
+  group('street addresses are deterministic LOCATION spans', () {
+    const addresses = <String, String>{
+      'The package is at Maple Street.': 'Maple Street',
+      'They waited near Oak Avenue.': 'Oak Avenue',
+      'The parcel is waiting at Willow Lane.': 'Willow Lane',
+      'The parcel is waiting at Cedar Crescent.': 'Cedar Crescent',
+      'Le bureau est à Rue des Oliviers.': 'Rue des Oliviers',
+      'Le colis attend Avenue de la Gare.': 'Avenue de la Gare',
+      'Le rendez-vous aura lieu à Rue des Lilas.': 'Rue des Lilas',
+    };
+    for (final entry in addresses.entries) {
+      test('“${entry.key}” masks ${entry.value}', () async {
+        final result = await classifier.classify(entry.key);
+        final location = result.findings.singleWhere(
+          (finding) => finding.code == 'LOCATION',
+        );
+        expect(entry.key.substring(location.start, location.end), entry.value);
+      });
+    }
+
+    for (final text in [
+      'I like street food.',
+      'Road safety matters.',
+      'The avenue is closed.',
+      'La rue est fermée.',
+    ]) {
+      test('“$text” is not an address', () async {
+        final result = await classifier.classify(text);
+        expect(
+          result.findings.map((finding) => finding.code),
+          isNot(contains('LOCATION')),
+        );
+      });
+    }
+  });
+
+  group('a kinship term tied to a private state', () {
+    test('health context makes it PERSON_NAMED', () async {
+      const text = 'My father is recovering from surgery.';
+      final result = await classifier.classify(text);
+      final person = result.findings.singleWhere(
+        (finding) => finding.code == 'PERSON_NAMED',
+      );
+      expect(text.substring(person.start, person.end), 'My father');
+      expect(person.tier, GuardTier.t3);
+    });
+
+    test('an innocent kinship mention stays generic', () async {
+      final result = await classifier.classify(
+        'My brother loves coffee and jazz.',
+      );
+      expect(
+        result.findings.map((finding) => finding.code),
+        contains('PERSON_GENERIC'),
+      );
+      expect(
+        result.findings.map((finding) => finding.code),
+        isNot(contains('PERSON_NAMED')),
+      );
+    });
+
+    test("the speaker's health does not promote the relative", () async {
+      final result = await classifier.classify(
+        'My father thinks my depression is not real.',
+      );
+      expect(
+        result.findings.map((finding) => finding.code),
+        contains('PERSON_GENERIC'),
+      );
+      expect(
+        result.findings.map((finding) => finding.code),
+        isNot(contains('PERSON_NAMED')),
+      );
+    });
+  });
+
   group('self-harm is recognised in dialect and never masked', () {
     for (final text in [
       'ما نحبش نعيش',

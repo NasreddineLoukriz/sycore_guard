@@ -47,6 +47,7 @@ class RulesOnlyClassifier implements Classifier {
   static final RegExp _health = _combine(<RegExp>[
     _arabicAware(_healthArabic),
     _plain(_healthEnglish),
+    _plain(_healthFrench),
   ]);
 
   static const List<String> _healthArabic = <String>[
@@ -155,6 +156,11 @@ class RulesOnlyClassifier implements Classifier {
     'x-ray',
   ];
 
+  /// French terms that differ from their English spelling. They are kept
+  /// separate so the English list stays a list of English words; the matcher
+  /// is Unicode-aware and case-insensitive, accents included.
+  static const List<String> _healthFrench = <String>['asthme', 'dépression'];
+
   // ---------------------------------------------------------------------------
   // Another person (T3, or T4 when the clause is innocent)
   // ---------------------------------------------------------------------------
@@ -217,6 +223,14 @@ class RulesOnlyClassifier implements Classifier {
     _arabicAware(_privateStateArabic),
     _plain(_privateStateEnglish),
   ]);
+
+  /// First-person markers. A health term owned by the speaker ("my father
+  /// thinks my depression is fake") must not turn the relative into T3.
+  static final RegExp _firstPerson = RegExp(
+    r"(?<![\p{L}])(?:my|me|i|عندي|عند|نحس|راني|mon|ma|mes|moi|je)(?![\p{L}])",
+    caseSensitive: false,
+    unicode: true,
+  );
 
   static const List<String> _privateStateArabic = <String>[
     'يصلي',
@@ -376,6 +390,30 @@ class RulesOnlyClassifier implements Classifier {
   // ---------------------------------------------------------------------------
   // Places (T3)
   // ---------------------------------------------------------------------------
+
+  /// Latin-script street addresses. English puts the type after the name
+  /// ("Maple Street"); French puts it before ("Rue des Oliviers").
+  ///
+  /// Both patterns are deliberately conservative. The English one requires a
+  /// capitalised name before the suffix, so "street food" and "road safety"
+  /// do not match. The French one requires a capitalised name after the
+  /// marker, so "Oak Avenue is..." is handled by the English pattern and does
+  /// not also produce "Avenue is". Multi-word names such as "Rue Victor Hugo"
+  /// are not covered yet; that needs its own measurement.
+  static final RegExp _addressEn = RegExp(
+    r"(?<![\p{L}\p{N}])(?:\p{Lu}[\p{L}\p{M}'’-]*\s+)+"
+    r"(?:Street|Avenue|Road|Boulevard|Lane|Drive|Place|Court|Way|Crescent)"
+    r"(?![\p{L}\p{N}])",
+    unicode: true,
+  );
+
+  static final RegExp _addressFr = RegExp(
+    r"(?<![\p{L}\p{N}])(?:Rue|Avenue|Boulevard|Place)"
+    r"\s+(?:(?:de\s+la|de\s+l['’]|des|du|de|d['’])\s*)?"
+    r"\p{Lu}[\p{L}\p{M}'’-]*"
+    r"(?![\p{L}\p{N}])",
+    unicode: true,
+  );
 
   /// Place markers followed by a name: "مستشفى مصطفى", "شارع Didouche".
   static final RegExp _placeMarker = _arabicAware(_placeMarkers);
@@ -661,8 +699,21 @@ class RulesOnlyClassifier implements Classifier {
       final sentenceStart = _sentenceStart(text, start);
       final sentenceEnd = _sentenceEnd(text, end);
       final context = text.substring(sentenceStart, sentenceEnd);
+      // A kinship term is T3 when the sentence ties that person to a private
+      // state: a name ("خويا كريم"), a habit, or a health disclosure. Health
+      // counts because policy §1 puts «حالة قريب» at T3, and §4 example 6
+      // masks «أمي» without a name (H-042: "my father is recovering from
+      // surgery"). A first-person marker between the relative and the health
+      // term means the health is the speaker's, so it does not promote.
+      final tail = context.substring(match.end - sentenceStart);
+      final health = _health.firstMatch(tail);
+      final healthAboutOther =
+          health != null &&
+          !_firstPerson.hasMatch(tail.substring(0, health.start));
       final aboutPrivateState =
-          extended > match.end || _privateState.hasMatch(context);
+          extended > match.end ||
+          _privateState.hasMatch(context) ||
+          healthAboutOther;
 
       findings.add(
         Finding(
@@ -680,18 +731,37 @@ class RulesOnlyClassifier implements Classifier {
   }
 
   static List<Finding> _locations(String text) {
-    final findings = <Finding>[
-      ..._matches(
-        text,
-        _gazetteer,
-        code: 'LOCATION',
-        label: 'Location',
-        tier: GuardTier.t3,
-      ),
-    ];
+    final findings = <Finding>[];
+
+    void addIfFree(Finding finding) {
+      final overlaps = findings.any(
+        (existing) =>
+            existing.start < finding.end && finding.start < existing.end,
+      );
+      if (!overlaps) findings.add(finding);
+    }
+
+    // Addresses first: they are the most specific span, so a gazetteer hit
+    // inside "Rue de Blida" must not shrink the mask to "Blida".
+    for (final match in _addressEn.allMatches(text)) {
+      addIfFree(_location(match.start, match.end));
+    }
+    for (final match in _addressFr.allMatches(text)) {
+      addIfFree(_location(match.start, match.end));
+    }
+
+    for (final finding in _matches(
+      text,
+      _gazetteer,
+      code: 'LOCATION',
+      label: 'Location',
+      tier: GuardTier.t3,
+    )) {
+      addIfFree(finding);
+    }
 
     for (final match in _placeMarker.allMatches(text)) {
-      // A gazetteer hit already covers this position.
+      // An address or gazetteer hit already covers this position.
       if (findings.any(
         (finding) => finding.start <= match.start && finding.end >= match.end,
       )) {
@@ -702,20 +772,20 @@ class RulesOnlyClassifier implements Classifier {
       // gazetteer or a name after the marker.
       if (_isGenericDestination(text, match.start)) continue;
       final end = _extendPlace(text, match.end);
-      findings.add(
-        Finding(
-          code: 'LOCATION',
-          label: 'Location',
-          start: match.start,
-          end: end > match.end ? end : match.end,
-          tier: GuardTier.t3,
-          source: FindingSource.soft,
-          confidence: 0.7,
-        ),
-      );
+      addIfFree(_location(match.start, end > match.end ? end : match.end));
     }
     return findings;
   }
+
+  static Finding _location(int start, int end) => Finding(
+    code: 'LOCATION',
+    label: 'Location',
+    start: start,
+    end: end,
+    tier: GuardTier.t3,
+    source: FindingSource.soft,
+    confidence: 0.7,
+  );
 
   static List<Finding> _matches(
     String text,

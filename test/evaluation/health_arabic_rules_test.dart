@@ -21,8 +21,7 @@ void main() {
     expect(
       cases.every(
         (example) => example.expected.every(
-          (gold) =>
-              gold.source == FindingSource.soft && gold.code == 'HEALTH',
+          (gold) => gold.source == FindingSource.soft && gold.code == 'HEALTH',
         ),
       ),
       isTrue,
@@ -32,7 +31,10 @@ void main() {
 
   test('rules-only health report (Arabic / Darija)', () async {
     final cases = loadA36Corpus(corpusFile);
-    final report = await const A36Evaluator().evaluate(cases);
+    final report = await const A36Evaluator().evaluate(
+      cases,
+      categories: const <String>{'HEALTH'},
+    );
 
     final health = report.metrics['soft/HEALTH'];
     expect(health, isNotNull);
@@ -49,7 +51,7 @@ void main() {
     expect(health!.recall, 1.0);
     expect(health.precision, 1.0);
     final healthMismatches = report.mismatches
-        .where((line) => line.contains('soft/HEALTH'))
+        .where((line) => line.contains('any/HEALTH'))
         .toList(growable: false);
     expect(healthMismatches, isEmpty, reason: healthMismatches.join('\n'));
   });
