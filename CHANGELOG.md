@@ -16,6 +16,12 @@ The full release roadmap lives in
 
 ### Added
 
+- **Android tokenizer packaging via fork**: Updated `pubspec.yaml` to use `hf_tokenizers` fork at `https://github.com/NasreddineLoukriz/tokenizers` with tag `v0.5.0`, which includes prebuilt `libtokenizers_ffi.so` for Android arm64 (NDK r28c, API 21). This enables Android builds without requiring local Rust toolchain or cross-compilation setup. The fork was created and published specifically for this purpose, with SHA-256 `ed1de784ff5cee5b0586f0bf05908608951d09e65312eb493698c3b8de812d26` for the prebuilt binary. See decision A44 for details.
+
+## [0.4.1] - 2026-12-03
+
+### Added
+
 - **Decima Phase 1a second device class (Galaxy S24 Ultra)**: repeated the same
   probes on SM-S928B (Snapdragon 8 Gen 3, Android 17, 11.35 GB RAM). JSON
   tokenizer load was 1,101–1,185 ms and session creation 614–682 ms, so cold
