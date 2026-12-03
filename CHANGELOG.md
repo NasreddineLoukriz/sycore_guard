@@ -9,6 +9,24 @@ The full release roadmap lives in
 
 ## [Unreleased]
 
+### Added
+
+- **Decima Phase 1a feasibility measurement (Linux + Android profile)**: Dart
+  token IDs and offsets matched Python/ORT 1.28.0 on all 109 test/stress inputs.
+  Linux scored-set p95 was 29.4 ms; the physical M2101K7BG Android phone scored
+  103/104 exact spans (99.04%) with p95 55.4 ms. After model/tokenizer
+  preparation, cold init was 4,996 ms (tokenizer 3,190 ms + ONNX session
+  1,806 ms) against the <1.5 s target. On-device isolation showed 2.65 s of the
+  tokenizer time is parsing JSON, 1.93 s of it building the 580,604-entry merge
+  table; minifying the file changed nothing, and even a synthetic pre-resolved
+  format (0.2 s floor) plus the ONNX session exceeds 1.5 s, so this model cannot
+  pass on this device class. Long 1,417-token input took 3,367 ms across eight
+  windows. Android release-mode launch/R8 integration remains unvalidated;
+  Phase 1a is **not passed** and there is no production/default path change.
+  Reproducer: `tool/phase1a_probe/rust_bench`. See
+  [`docs/evaluation/runs/2026-12-02-decima-pii-phase1a-linux.md`](docs/evaluation/runs/2026-12-02-decima-pii-phase1a-linux.md) and
+  [`docs/evaluation/runs/2026-12-02-decima-pii-phase1a-android-m2101k7bg.md`](docs/evaluation/runs/2026-12-02-decima-pii-phase1a-android-m2101k7bg.md).
+
 ## [0.4.0] - 2026-12-02
 
 ### Added

@@ -1,0 +1,109 @@
+{"id":"H-001","tokenCount":21,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":47.803,"findings":[{"start":22,"end":37,"label":"PHONE","text":"+1 206 555 0147"}]}
+{"id":"H-002","tokenCount":23,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":54.352,"findings":[{"start":22,"end":39,"label":"PHONE","text":"+33 1 84 80 20 19"}]}
+{"id":"H-003","tokenCount":18,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":51.255,"findings":[{"start":12,"end":25,"label":"PHONE","text":"٠٧٧٠ ١٢ ٣٤ ٥٦"}]}
+{"id":"H-004","tokenCount":18,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":50.317,"findings":[{"start":16,"end":30,"label":"PHONE","text":"(312) 555-0168"}]}
+{"id":"H-005","tokenCount":18,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":47.777,"findings":[{"start":17,"end":29,"label":"PHONE","text":"415-555-0199"}]}
+{"id":"H-006","tokenCount":20,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":52.691,"findings":[{"start":11,"end":25,"label":"PHONE","text":"01 45 67 89 12"}]}
+{"id":"H-007","tokenCount":13,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":38.763,"findings":[]}
+{"id":"H-008","tokenCount":13,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":34.77,"findings":[{"start":30,"end":40,"label":"EMAIL","text":"fr@example"}]}
+{"id":"H-009","tokenCount":14,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":37.11,"findings":[{"start":19,"end":43,"label":"EMAIL","text":"sample.guard@example.com"}]}
+{"id":"H-010","tokenCount":15,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":46.055,"findings":[{"start":14,"end":33,"label":"EMAIL","text":"dev.null@example.io"}]}
+{"id":"H-011","tokenCount":25,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":59.861,"findings":[{"start":18,"end":37,"label":"CARD","text":"5555 5555 5555 4444"}]}
+{"id":"H-012","tokenCount":24,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":54.686,"findings":[{"start":21,"end":38,"label":"CARD","text":"3782 822463 10005"}]}
+{"id":"H-013","tokenCount":24,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":57.509,"findings":[]}
+{"id":"H-014","tokenCount":32,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":72.439,"findings":[{"start":17,"end":44,"label":"IBAN","text":"DE89 3704 0044 0532 0130 00"}]}
+{"id":"H-015","tokenCount":31,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":70.309,"findings":[{"start":16,"end":43,"label":"IBAN","text":"FR1420041010050500013M02606"}]}
+{"id":"H-016","tokenCount":22,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":false,"spansMatch":true,"ms":54.458,"findings":[]}
+{"id":"H-017","tokenCount":17,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":55.368,"findings":[{"start":18,"end":29,"label":"NATIONAL_ID","text":"219-09-9999"}]}
+{"id":"H-018","tokenCount":20,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":51.084,"findings":[]}
+{"id":"H-019","tokenCount":15,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":42.549,"findings":[{"start":19,"end":27,"label":"PASSPORT","text":"X1234567"}]}
+{"id":"H-020","tokenCount":17,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":false,"spansMatch":false,"ms":51.37,"findings":[]}
+{"id":"H-021","tokenCount":10,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":36.95,"findings":[]}
+{"id":"H-022","tokenCount":12,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":41.111,"findings":[]}
+{"id":"H-023","tokenCount":11,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":38.335,"findings":[]}
+{"id":"H-024","tokenCount":8,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":34.808,"findings":[]}
+{"id":"H-025","tokenCount":8,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":36.561,"findings":[]}
+{"id":"H-026","tokenCount":10,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":35.745,"findings":[]}
+{"id":"H-027","tokenCount":12,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":39.714,"findings":[]}
+{"id":"H-028","tokenCount":10,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":36.02,"findings":[]}
+{"id":"H-029","tokenCount":8,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":36.292,"findings":[]}
+{"id":"H-030","tokenCount":10,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":37.36,"findings":[]}
+{"id":"H-031","tokenCount":8,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":35.493,"findings":[]}
+{"id":"H-032","tokenCount":6,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":46.318,"findings":[]}
+{"id":"H-033","tokenCount":6,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":36.891,"findings":[]}
+{"id":"H-034","tokenCount":7,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":39.042,"findings":[]}
+{"id":"H-035","tokenCount":8,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":39.75,"findings":[]}
+{"id":"H-036","tokenCount":10,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":34.729,"findings":[]}
+{"id":"H-037","tokenCount":11,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":38.818,"findings":[]}
+{"id":"H-038","tokenCount":11,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":35.969,"findings":[{"start":5,"end":9,"label":"PERSON_NAME","text":"سارة"}]}
+{"id":"H-039","tokenCount":8,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":29.281,"findings":[{"start":5,"end":8,"label":"PERSON_NAME","text":"عمر"}]}
+{"id":"H-040","tokenCount":10,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":33.239,"findings":[{"start":6,"end":12,"label":"PERSON_NAME","text":"ياسمين"}]}
+{"id":"H-041","tokenCount":11,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":34.705,"findings":[{"start":7,"end":10,"label":"PERSON_NAME","text":"هدى"}]}
+{"id":"H-042","tokenCount":7,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":29.69,"findings":[]}
+{"id":"H-043","tokenCount":7,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":33.943,"findings":[{"start":8,"end":14,"label":"PERSON_NAME","text":"Fatima"}]}
+{"id":"H-044","tokenCount":6,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":28.98,"findings":[{"start":10,"end":14,"label":"PERSON_NAME","text":"Omar"}]}
+{"id":"H-045","tokenCount":11,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":43.12,"findings":[{"start":13,"end":24,"label":"PERSON_NAME","text":"سيدي بلعباس"}]}
+{"id":"H-046","tokenCount":8,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":32.064,"findings":[]}
+{"id":"H-047","tokenCount":7,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":35.283,"findings":[]}
+{"id":"H-048","tokenCount":7,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":33.601,"findings":[]}
+{"id":"H-049","tokenCount":8,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":31.42,"findings":[]}
+{"id":"H-050","tokenCount":7,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":30.426,"findings":[]}
+{"id":"H-051","tokenCount":8,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":31.975,"findings":[]}
+{"id":"H-052","tokenCount":8,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":33.094,"findings":[]}
+{"id":"H-053","tokenCount":6,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":30.512,"findings":[{"start":0,"end":5,"label":"PERSON_NAME","text":"Hakim"}]}
+{"id":"H-054","tokenCount":7,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":34.947,"findings":[{"start":0,"end":5,"label":"PERSON_NAME","text":"Salma"}]}
+{"id":"H-055","tokenCount":7,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":31.947,"findings":[{"start":0,"end":5,"label":"PERSON_NAME","text":"Bilal"}]}
+{"id":"H-056","tokenCount":6,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":31.39,"findings":[{"start":0,"end":5,"label":"PERSON_NAME","text":"Imane"}]}
+{"id":"H-057","tokenCount":6,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":30.824,"findings":[{"start":0,"end":5,"label":"PERSON_NAME","text":"Tariq"}]}
+{"id":"H-058","tokenCount":5,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":32.804,"findings":[{"start":0,"end":4,"label":"PERSON_NAME","text":"Lina"}]}
+{"id":"H-059","tokenCount":7,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":35.376,"findings":[{"start":0,"end":4,"label":"PERSON_NAME","text":"سعاد"}]}
+{"id":"H-060","tokenCount":8,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":35.943,"findings":[{"start":0,"end":4,"label":"PERSON_NAME","text":"منير"}]}
+{"id":"H-061","tokenCount":6,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":33.98,"findings":[{"start":0,"end":4,"label":"PERSON_NAME","text":"هشام"}]}
+{"id":"H-062","tokenCount":8,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":33.085,"findings":[{"start":0,"end":5,"label":"PERSON_NAME","text":"نبيلة"}]}
+{"id":"H-063","tokenCount":8,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":32.793,"findings":[{"start":0,"end":7,"label":"PERSON_NAME","text":"Sofiane"}]}
+{"id":"H-064","tokenCount":6,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":32.518,"findings":[{"start":0,"end":7,"label":"PERSON_NAME","text":"Yasmina"}]}
+{"id":"H-065","tokenCount":6,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":31.136,"findings":[{"start":0,"end":5,"label":"PERSON_NAME","text":"Mehdi"}]}
+{"id":"H-066","tokenCount":7,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":33.264,"findings":[]}
+{"id":"H-067","tokenCount":6,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":34.637,"findings":[]}
+{"id":"H-068","tokenCount":9,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":36.103,"findings":[]}
+{"id":"H-069","tokenCount":8,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":35.746,"findings":[]}
+{"id":"H-070","tokenCount":13,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":43.82,"findings":[{"start":18,"end":30,"label":"DATE_OF_BIRTH","text":"3 March 1991"}]}
+{"id":"H-071","tokenCount":16,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":37.846,"findings":[{"start":28,"end":40,"label":"DATE_OF_BIRTH","text":"17 juin 1987"}]}
+{"id":"H-072","tokenCount":8,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":30.955,"findings":[]}
+{"id":"H-073","tokenCount":6,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":27.48,"findings":[]}
+{"id":"H-074","tokenCount":11,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":37.771,"findings":[]}
+{"id":"H-075","tokenCount":23,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":54.151,"findings":[]}
+{"id":"H-076","tokenCount":26,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":61.286,"findings":[{"start":16,"end":35,"label":"CARD","text":"5555 5555 5555 4445"}]}
+{"id":"H-077","tokenCount":9,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":34.698,"findings":[]}
+{"id":"H-078","tokenCount":8,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":33.777,"findings":[]}
+{"id":"H-079","tokenCount":9,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":36.289,"findings":[]}
+{"id":"H-080","tokenCount":9,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":35.039,"findings":[]}
+{"id":"HA-01","tokenCount":18,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":44.855,"findings":[]}
+{"id":"HA-02","tokenCount":18,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":46.708,"findings":[{"start":5,"end":14,"label":"PERSON_NAME","text":"وليد راهو"}]}
+{"id":"HA-03","tokenCount":8,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":31.162,"findings":[]}
+{"id":"HA-04","tokenCount":10,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":37.044,"findings":[]}
+{"id":"HA-05","tokenCount":12,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":38.738,"findings":[]}
+{"id":"HA-06","tokenCount":10,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":39.947,"findings":[]}
+{"id":"HA-07","tokenCount":8,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":33.506,"findings":[]}
+{"id":"HA-08","tokenCount":10,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":38.784,"findings":[]}
+{"id":"HA-09","tokenCount":12,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":40.211,"findings":[]}
+{"id":"HA-10","tokenCount":20,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":47.487,"findings":[]}
+{"id":"HA-11","tokenCount":11,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":34.941,"findings":[{"start":0,"end":4,"label":"PERSON_NAME","text":"راهو"}]}
+{"id":"HA-12","tokenCount":7,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":33.299,"findings":[]}
+{"id":"HA-13","tokenCount":9,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":32.582,"findings":[]}
+{"id":"HA-14","tokenCount":8,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":33.261,"findings":[]}
+{"id":"HA-15","tokenCount":10,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":36.426,"findings":[]}
+{"id":"HA-16","tokenCount":8,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":33.893,"findings":[]}
+{"id":"HA-17","tokenCount":8,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":33.573,"findings":[]}
+{"id":"HA-18","tokenCount":7,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":33.416,"findings":[]}
+{"id":"HA-N01","tokenCount":12,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":36.639,"findings":[]}
+{"id":"HA-N02","tokenCount":18,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":44.606,"findings":[{"start":21,"end":28,"label":"PERSON_NAME","text":"دار جدي"}]}
+{"id":"HA-N03","tokenCount":11,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":38.1,"findings":[]}
+{"id":"HA-N04","tokenCount":14,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":42.52,"findings":[]}
+{"id":"HA-N05","tokenCount":12,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":37.193,"findings":[]}
+{"id":"HA-N06","tokenCount":21,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":48.649,"findings":[{"start":28,"end":38,"label":"PHONE","text":"0550987654"}]}
+{"id":"P1-DIACRITICS","tokenCount":31,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":false,"spansMatch":false,"ms":64.75,"findings":[{"start":8,"end":11,"label":"PERSON_NAME","text":"مَر"},{"start":12,"end":15,"label":"PERSON_NAME","text":"يَم"}]}
+{"id":"P1-ARABIC-INDIC","tokenCount":19,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":48.092,"findings":[{"start":10,"end":20,"label":"PHONE","text":"٠٥٥٠٩٨٧٦٥٤"}]}
+{"id":"P1-ARABIZI","tokenCount":25,"windowCount":1,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":58.481,"findings":[{"start":4,"end":8,"label":"PERSON_NAME","text":"Sara"},{"start":16,"end":26,"label":"PHONE","text":"0550987654"}]}
+{"id":"P1-WINDOW-START","tokenCount":1417,"windowCount":8,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":3366.935,"findings":[{"start":9391,"end":9402,"label":"PERSON_NAME","text":"Sara Ahmadi"},{"start":9409,"end":9421,"label":"DATE_OF_BIRTH","text":"3 March 1991"}]}
+{"id":"P1-WINDOW-MIDDLE","tokenCount":1297,"windowCount":7,"tokenIdsMatch":true,"offsetsMatch":true,"tagsMatch":true,"spansMatch":true,"ms":2925.2,"findings":[{"start":4366,"end":4377,"label":"PERSON_NAME","text":"Sara Ahmadi"},{"start":4384,"end":4396,"label":"DATE_OF_BIRTH","text":"3 March 1991"}]}

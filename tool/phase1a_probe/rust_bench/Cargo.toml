@@ -1,0 +1,16 @@
+[package]
+name = "phase1a_rust_bench"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# Isolates where tokenizer cold-init time goes, using the same `tokenizers`
+# crate version and release profile as `hf_tokenizers` 1.2.3. Models are not
+# checked in; see ../README.md.
+
+[dependencies]
+tokenizers = { version = "0.20", default-features = false, features = ["onig"] }
+
+[profile.release]
+opt-level = 3
+lto = true
