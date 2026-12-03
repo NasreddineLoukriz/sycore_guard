@@ -1,0 +1,29 @@
+name: sycore_guard_decima
+description: "Opt-in on-device Decima PII model for sycore_guard (ONNX + tokenizer)."
+version: 0.5.0
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # The core guard: rules, arbiter and the Classifier seam.
+  sycore_guard:
+    path: ../..
+
+  # The Android arm64 prebuilt lives in this fork's v0.5.0 release; A44.
+  hf_tokenizers:
+    git:
+      url: https://github.com/NasreddineLoukriz/tokenizers.git
+      ref: v0.5.1
+
+  flutter_onnxruntime: ^1.10.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

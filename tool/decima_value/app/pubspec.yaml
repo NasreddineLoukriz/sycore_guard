@@ -1,0 +1,24 @@
+name: decima_value
+description: "A40 harness: rules-only vs rules+Decima on the provisional 201-case set."
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  sycore_guard:
+    path: ../../../
+  sycore_guard_decima:
+    path: ../../../packages/sycore_guard_decima
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: false

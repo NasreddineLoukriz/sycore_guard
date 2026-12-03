@@ -12,6 +12,27 @@ The full release roadmap lives in
 ### Added
 - None yet.
 
+## [0.5.0] - 2026-12-03
+
+### Added
+
+- **Opt-in Decima PII model package (`packages/sycore_guard_decima`)**: a
+  separate package that plugs the on-device Decima model into the existing
+  `Classifier` seam. It adds `flutter_onnxruntime` and the `hf_tokenizers` fork;
+  the core package keeps **no** model, ONNX or tokenizer dependency.
+  - `DecimaWarmUp` starts loading in the background and exposes a classifier
+    that answers from the rules until the model is ready (A43). A check before
+    readiness never waits, blocks or fails closed.
+  - Model findings use `FindingSource.model`, so the arbiter caps an
+    unconfirmed detection at `ask`; formal invariants still block.
+  - Load and inference failures are caught and leave the rules in charge.
+  - `DecimaModel` implements UTF-8→UTF-16 offsets, overlapping windows
+    (256/192) with the same central-token vote as the parity probe, and the
+    decoder filters validated against the 109-case Python reference
+    (109/109 exact spans).
+  - Android R8 keep rules for `ai.onnxruntime.**` are documented in the package
+    README and were verified with minification and resource shrinking enabled.
+
 ### Changed
 
 - **Verified Android tokenizer packaging (A44)**: the `hf_tokenizers` fork
@@ -23,8 +44,26 @@ The full release roadmap lives in
   and a 34.4 MB `tokenizer.json` loaded and encoded Arabic text on an
   M2101K7BG (Android 16, API 36) in 2.9 s. The fork also refuses to fall back
   to a host `cargo build` for Android, which would have bundled a Linux `.so`.
-  The dependency is **not** added to this package yet: no opt-in model
-  entrypoint exists, and A44 keeps it out of the default package.
+  The dependency is **not** added to the core package: only the opt-in
+  `sycore_guard_decima` package depends on it.
+
+### Measured
+
+- **A40 value over rules (provisional corpus)**: 201 templated cases across
+  Arabic, French and English. Rules-only recall was **33.7%** (66/196 spans,
+  0 false positives); rules + Decima reached **97.4%** (191/196, 190 exact,
+  **0 new false positives**). The gain is concentrated where the deterministic
+  layer has no detector: names 0→95.8%, dates of birth 0→100%, national IDs
+  0→100%, IP addresses 0→100%, addresses 65.8→94.7%. Five misses are recorded,
+  not tuned. The corpus is **provisional**: its gold spans are known by
+  construction but have not been reviewed by the owner. See
+  [`docs/evaluation/runs/2026-12-03-decima-value-a40.md`](docs/evaluation/runs/2026-12-03-decima-value-a40.md).
+- **Release mode + R8 on M2101K7BG**: three launches, minification and resource
+  shrinking on. Rules answered in 47–52 ms before the model was ready; cold
+  init was 5,258–5,919 ms; warm p95 was 70–77 ms; peak `VmHWM` was
+  941–945 MiB. The model decision was `ask` (`modelOnlyHeld`) with all three
+  spans exact. See
+  [`docs/evaluation/runs/2026-12-03-decima-release-mode-android.md`](docs/evaluation/runs/2026-12-03-decima-release-mode-android.md).
 
 ## [0.4.1] - 2026-12-03
 
