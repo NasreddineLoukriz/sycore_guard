@@ -1,0 +1,30 @@
+name: phase1a_probe_android
+description: "Android harness for the Decima Phase 1a 109-case parity probe."
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # Local fork; run prepare_fork.sh first. See README.md.
+  hf_tokenizers:
+    path: ../hf_tokenizers_local
+  flutter_onnxruntime: ^1.10.0
+  path_provider: ^2.1.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: false
+  assets:
+    - assets/tokenizer.json
+    - assets/pii_meta.json
+    - assets/model_nbits8.onnx
+    - assets/reference.jsonl

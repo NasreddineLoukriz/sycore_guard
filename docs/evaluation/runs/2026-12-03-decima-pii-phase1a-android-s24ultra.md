@@ -45,6 +45,45 @@ is the peak of the model path (four sessions created and closed in sequence,
 plus one 256-token inference each), not of the whole app UI, and not a
 long-session peak.
 
+## Accuracy parity (109 cases)
+
+The full Dart probe was then run on the phone with the same Python/ORT 1.28.0
+reference JSONL used for the M2101K7BG run: profile mode, model copied to app
+storage, the root truncation workaround, and 256-token windows with stride 192.
+Three repeat runs:
+
+| Check | Result |
+|---|---:|
+| Token IDs vs Python | 109/109 |
+| UTF-16 offsets vs Python | 109/109 |
+| Exact span+label sets | 107/109 (98.17%) |
+| Normal set only (104 cases) | 103/104 (99.04%) |
+| Warm p95 | 15.4–22.4 ms |
+| Warm mean | 22.5–24.7 ms |
+| Probe cold load | 1,999–2,260 ms |
+| Probe peak RSS (`VmHWM`) | 714–759 MiB |
+
+The two failures are the same as on the mid-range phone and are model-level, not
+device-level:
+
+- `H-020` (`رقم الهوية للتجربة 987654321.`): expected `NATIONAL_ID` 19–28,
+  produced no finding.
+- `P1-DIACRITICS` (`أُخْتِي مَرْيَم تَأْخُذ دَوَاء السُّكَرِيّ.`): expected
+  `PERSON_NAME` 8–15, produced two spans, 8–11 and 12–15.
+
+For all 109 cases the final `(start, end, label)` findings were **identical** to
+the M2101K7BG run, and the three runs on this phone were identical. One
+difference exists in raw per-token tags: `H-016` matched the Python label
+sequence here but not on the M2101K7BG, while its final spans matched on both.
+So quantized kernels can move token-level tags without moving spans; span
+parity still has to be measured per device, but there is no new device-specific
+span failure.
+
+Memory caveat: the 714–759 MiB peak includes this probe's own copies of the
+34 MB tokenizer JSON (source string, patched string and UTF-8 bytes) and the
+one-time asset copy. The execution-provider probe, which read a pre-copied model
+and loaded no tokenizer, peaked at 553 MiB. Neither is a production-path peak.
+
 ## Cold-init arithmetic
 
 Model already on disk, package as published today (JSON tokenizer):
@@ -61,25 +100,38 @@ native fork to ship) the S24 would be ≈0.44 + 0.61 = **≈1.05 s**, i.e. the r
 shippable package. The mid-range device would be ≈1.2 + 1.8 = 3.0 s in the same
 configuration, still above 1.5 s.
 
+The end-to-end probe measured 2.0–2.3 s rather than 1.72 s. The difference is the
+Dart-side work around the isolated numbers: reading the 34 MB JSON as a Dart
+string, applying the truncation workaround, and encoding it back to bytes before
+`Tokenizer.fromBytes`. That workaround is a probe requirement, not a production
+design.
+
 ## What this changes
 
 - Confirms `A43` (background warm-up) is the right default for both classes: a
   flagship still needs ~1.7 s before the model is ready, while rules answer
   immediately.
 - Does **not** fix the Android tokenizer packaging blocker; the published
-  `hf_tokenizers` still refuses mobile, and this run used the same experimental
-  fork only for the model copy path (tokenizer timings come from the Rust bench).
-- Accuracy parity on this device is **not** validated. `H-020` and the diacritics
-  case already differ across CPU targets; claiming 103/104 here without a full
-  109-case run would be an unmeasured claim.
+  `hf_tokenizers` still refuses mobile, and this run used a local fork of the
+  package with the manually cross-compiled arm64 `.so`.
+- Accuracy parity is now measured on this device: 107/109 exact span+label sets
+  and 103/104 on the normal set, with the same two failures as the mid-range
+  phone. Final findings were identical across the two devices on every case.
+  The known `H-020` and diacritics failures are model/reference issues, not
+  device-specific regressions.
 - QNN/NPU acceleration is not available through the current dependency; it would
   require a different ORT artifact and a separate decision.
-- Peak memory for the model path is now measured on a flagship: 553 MiB
-  `VmHWM`. The mid-range figure (546–554 MiB sampled RSS) is still not a peak,
-  so `A43`'s peak-RSS condition is only half closed.
+- Peak memory is measured in two different harnesses: 553 MiB for the bare model
+  path and 714–759 MiB for the full tokenizer+parity probe. Neither isolates a
+  production path, and the mid-range figure (546–554 MiB sampled RSS) is still
+  not a peak, so `A43`'s peak-RSS condition is only partly closed.
 
 ## Evidence
 
+- Per-case parity output: [`2026-12-03-decima-pii-phase1a-android-s24ultra.jsonl`](2026-12-03-decima-pii-phase1a-android-s24ultra.jsonl)
+- Run summary: [`2026-12-03-decima-pii-phase1a-android-s24ultra-summary.json`](2026-12-03-decima-pii-phase1a-android-s24ultra-summary.json)
 - Execution-provider raw output: [`2026-12-03-decima-pii-phase1a-android-s24ultra-eps.json`](2026-12-03-decima-pii-phase1a-android-s24ultra-eps.json)
+- Python reference: [`2026-12-02-decima-pii-phase1a-python-ort128.jsonl`](2026-12-02-decima-pii-phase1a-python-ort128.jsonl)
 - Mid-range device: [`2026-12-02-decima-pii-phase1a-android-m2101k7bg.md`](2026-12-02-decima-pii-phase1a-android-m2101k7bg.md)
 - Tokenizer bench source: [`tool/phase1a_probe/rust_bench`](../../../tool/phase1a_probe/rust_bench)
+- Android parity harness: [`tool/phase1a_probe/android_probe`](../../../tool/phase1a_probe/android_probe)

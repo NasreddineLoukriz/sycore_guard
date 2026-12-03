@@ -1,0 +1,70 @@
+{
+  "device": {
+    "model": "SM-S928B",
+    "soc": "SM8650",
+    "android": "17",
+    "apiLevel": 37,
+    "ramKb": 11350572
+  },
+  "mode": "profile",
+  "reference": "2026-12-02-decima-pii-phase1a-python-ort128.jsonl",
+  "runs": [
+    {
+      "cases": 109,
+      "tokenMismatches": 0,
+      "offsetMismatches": 0,
+      "tagSequenceMismatches": 2,
+      "spanLabelMismatches": 2,
+      "casesOverWindow": 2,
+      "maxTokens": 1417,
+      "totalWindows": 122,
+      "coldLoadMs": 1999.434,
+      "warmP95Ms": 15.441,
+      "warmMeanMs": 22.516522935779822,
+      "rssAfterLoadMb": 596.3515625,
+      "rssAfterWarmMb": 598.67578125,
+      "rssAfterCasesMb": 522.0703125,
+      "rssPeakMb": 713.68359375
+    },
+    {
+      "cases": 109,
+      "tokenMismatches": 0,
+      "offsetMismatches": 0,
+      "tagSequenceMismatches": 2,
+      "spanLabelMismatches": 2,
+      "casesOverWindow": 2,
+      "maxTokens": 1417,
+      "totalWindows": 122,
+      "coldLoadMs": 2259.861,
+      "warmP95Ms": 22.44,
+      "warmMeanMs": 24.69889908256881,
+      "rssAfterLoadMb": 556.0234375,
+      "rssAfterWarmMb": 551.62890625,
+      "rssAfterCasesMb": 488.6875,
+      "rssPeakMb": 749.078125
+    },
+    {
+      "cases": 109,
+      "tokenMismatches": 0,
+      "offsetMismatches": 0,
+      "tagSequenceMismatches": 2,
+      "spanLabelMismatches": 2,
+      "casesOverWindow": 2,
+      "maxTokens": 1417,
+      "totalWindows": 122,
+      "coldLoadMs": 2028.914,
+      "warmP95Ms": 19.87,
+      "warmMeanMs": 23.86524770642202,
+      "rssAfterLoadMb": 574.796875,
+      "rssAfterWarmMb": 569.1171875,
+      "rssAfterCasesMb": 490.125,
+      "rssPeakMb": 759.2109375,
+      "output": "/data/user/0/com.example.phase1a_probe/files/result.jsonl"
+    }
+  ],
+  "parityIdenticalAcrossRuns": true,
+  "failures": [
+    "H-020",
+    "P1-DIACRITICS"
+  ]
+}

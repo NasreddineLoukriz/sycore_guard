@@ -18,10 +18,13 @@ The full release roadmap lives in
   faster, not 10×. XNNPACK (519–557 ms / 90–92 ms inference) and NNAPI
   (510–563 ms / 90–92 ms) again did not beat CPU (614–682 ms / 87–89 ms); QNN
   was rejected because the plain `onnxruntime-android` artifact has no Qualcomm
-  provider. Peak `VmHWM` was **553 MiB** (end-of-run RSS 365 MiB), the first real
-  peak measurement of the model path. Accuracy parity on this device is
-  unmeasured. This confirms `A43`'s background warm-up for both classes and does
-  not change the default path. See
+  provider. The full 109-case parity run gave 109/109 token IDs and offsets,
+  107/109 exact span+label sets (103/104 on the normal set), with the same
+  `H-020` and `P1-DIACRITICS` failures as the mid-range phone; final findings
+  were identical across both devices on every case. Warm p95 was 15.4–22.4 ms.
+  Peak `VmHWM` was 553 MiB for the bare model path and 714–759 MiB for the
+  full tokenizer probe. This confirms `A43`'s background warm-up for both
+  classes and does not change the default path. See
   [`docs/evaluation/runs/2026-12-03-decima-pii-phase1a-android-s24ultra.md`](docs/evaluation/runs/2026-12-03-decima-pii-phase1a-android-s24ultra.md).
 - **Decima Phase 1a feasibility measurement (Linux + Android profile)**: Dart
   token IDs and offsets matched Python/ORT 1.28.0 on all 109 test/stress inputs.

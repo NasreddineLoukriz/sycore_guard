@@ -1,0 +1,43 @@
+--- a/hook/build.dart
++++ b/hook/build.dart
+@@ -70,13 +70,33 @@
+       os,
+       arch,
+       input.outputDirectory,
+-      sourceBuild: ({required downloadFailed}) => _cargoBuild(
+-        crateDir,
+-        _localLibraryName(os),
+-        os,
+-        arch,
+-        downloadFailed: downloadFailed,
+-      ),
++      sourceBuild: ({required downloadFailed}) async {
++        // Local fork: Android arm64 ships the manually cross-compiled library
++        // that already lives under native/tokenizers_ffi/target. Do not touch
++        // upstream files beyond this hook.
++        if (os == OS.android) {
++          if (arch != Architecture.arm64) {
++            throw Exception(
++              'local fork bundles only Android arm64; requested $arch',
++            );
++          }
++          final prebuilt = crateDir.resolve(
++            'target/aarch64-linux-android/release/libtokenizers_ffi.so',
++          );
++          final destination = input.outputDirectory.resolve(
++            'libtokenizers_ffi.so',
++          );
++          await File.fromUri(prebuilt).copy(destination.toFilePath());
++          return destination;
++        }
++        return _cargoBuild(
++          crateDir,
++          _localLibraryName(os),
++          os,
++          arch,
++          downloadFailed: downloadFailed,
++        );
++      },
+     );
+ 
+     output.assets.code.add(
