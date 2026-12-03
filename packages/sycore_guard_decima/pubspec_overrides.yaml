@@ -1,0 +1,6 @@
+# Local development only. Pub applies this file when this package is the root
+# (e.g. `cd packages/sycore_guard_decima && flutter test`); it is ignored when
+# the package is consumed as a dependency, where the pinned git ref applies.
+dependency_overrides:
+  sycore_guard:
+    path: ../..
