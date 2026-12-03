@@ -12,11 +12,19 @@ The full release roadmap lives in
 ### Added
 - None yet.
 
-## [0.4.1] - 2026-12-03
+### Verified
 
-### Added
-
-- **Android tokenizer packaging via fork**: Updated `pubspec.yaml` to use `hf_tokenizers` fork at `https://github.com/NasreddineLoukriz/tokenizers` with tag `v0.5.0`, which includes prebuilt `libtokenizers_ffi.so` for Android arm64 (NDK r28c, API 21). This enables Android builds without requiring local Rust toolchain or cross-compilation setup. The fork was created and published specifically for this purpose, with SHA-256 `ed1de784ff5cee5b0586f0bf05908608951d09e65312eb493698c3b8de812d26` for the prebuilt binary. See decision A44 for details.
+- **Android tokenizer packaging (A44)**: the `hf_tokenizers` fork
+  (`NasreddineLoukriz/tokenizers`, tag `v0.5.1`) now publishes
+  `libtokenizers_ffi-android-arm64.so` (NDK r28c, API 21, SHA-256
+  `ed1de784…812d26`) alongside the four desktop assets. A throwaway Flutter app
+  depending on the fork built `--profile --target-platform android-arm64` with
+  no local Rust/NDK setup; the APK bundled `lib/arm64-v8a/libtokenizers_ffi.so`
+  and a 34.4 MB `tokenizer.json` loaded and encoded Arabic text on an
+  M2101K7BG (Android 16, API 36) in 2.9 s. The fork also refuses to fall back
+  to a host `cargo build` for Android, which would have bundled a Linux `.so`.
+  The dependency is **not** added to this package yet: no opt-in model
+  entrypoint exists, and A44 keeps it out of the default package.
 
 ## [0.4.1] - 2026-12-03
 
