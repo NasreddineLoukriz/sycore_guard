@@ -10,6 +10,9 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
+    # Experimental measurement apps are separate Flutter packages with their own
+    # pubspec; the SDK analyzer has no dependency on them.
+    - tool/**
 
 linter:
   rules:

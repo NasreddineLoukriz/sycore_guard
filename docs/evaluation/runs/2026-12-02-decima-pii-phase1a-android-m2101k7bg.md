@@ -134,6 +134,32 @@ Session-option variants on Linux desktop with the same `flutter_onnxruntime`
 mirror the small Android differences (1,806 → 1,671 ms at one thread) and do not
 change the verdict.
 
+## Execution providers (XNNPACK / NNAPI)
+
+The last untested lever was the ONNX execution provider. A minimal profile-mode
+app bundled the same model, copied it once to app storage (2,274 ms, outside the
+timer), and created one session per provider with a 1×256 token input, one warm-up
+and five timed runs:
+
+| Providers | Session create | Inference mean, 256 tokens |
+|---|---:|---:|
+| CPU, 4 intra / 1 inter | 1,549 ms | 382 ms |
+| CPU, `session.disable_prepacking=1` | 1,399 ms | 725 ms |
+| XNNPACK → CPU | 1,587 ms | 388 ms |
+| NNAPI → CPU | 1,644 ms | 396 ms |
+
+Neither provider reduced session construction, and neither improved inference;
+both added a small overhead, consistent with the int8 dynamically-quantized graph
+falling back to CPU. Disabling prepacking saved 150 ms at session creation but
+nearly doubled per-inference latency. The 382 ms figure is a full 256-token
+window, not the per-case warm p95 (55.4 ms). EP output parity was not validated
+because no provider was competitive.
+
+Even taking the cheapest measured session (1,399 ms) plus the tokenizer floor
+(~0.2 s) and the unavoidable setup copy (0.2 s) gives **≈1.8 s**, so the
+<1,500 ms cold-init gate cannot be passed on this device with this 147.6 MB int8
+model. Every optimization lever available to the app has now been measured.
+
 ## `flutter_onnxruntime` package review
 
 The installed and current pub.dev release is **1.10.0**, wrapping ONNX Runtime
@@ -171,10 +197,10 @@ release-mode launch/JNI integration has not been validated. Do not start Phase
 The cold-load investigation above closes the "just optimize initialization"
 option for this model on this device class: the merge-table build (1.93 s) can be
 removed only with a pre-resolved binary tokenizer, and the measured lower bound
-for such a format (0.2 s) plus the ONNX session alone (1.67–1.81 s) still exceeds
-1,500 ms. Meeting the gate requires a smaller model/backbone (Phase 0 re-run) or
-a deliberate background-warm-up architecture with a re-scoped gate; both are
-decisions, not tuning.
+for such a format (0.2 s) plus the ONNX session alone (1.40–1.81 s) still exceeds
+1,500 ms. XNNPACK and NNAPI do not improve either half. Meeting the gate requires
+a smaller model/backbone (Phase 0 re-run) or a deliberate background-warm-up
+architecture with a re-scoped gate; both are decisions, not tuning.
 
 Next work, if approved: (1) resolve and test the release-mode Android launch and
 R8/ONNX keep configuration; (2) decide between a lighter backbone and a
@@ -186,5 +212,6 @@ Phase 1a gate be reviewed again.
 ## Evidence
 
 - Per-case Android output: [`2026-12-02-decima-pii-phase1a-android-m2101k7bg.jsonl`](2026-12-02-decima-pii-phase1a-android-m2101k7bg.jsonl)
+- Execution-provider probe output: [`2026-12-03-decima-pii-phase1a-android-eps.json`](2026-12-03-decima-pii-phase1a-android-eps.json)
 - Python ORT 1.28.0 reference: [`2026-12-02-decima-pii-phase1a-python-ort128.jsonl`](2026-12-02-decima-pii-phase1a-python-ort128.jsonl)
 - Desktop comparison: [`2026-12-02-decima-pii-phase1a-linux.md`](2026-12-02-decima-pii-phase1a-linux.md)
