@@ -12,3 +12,14 @@ Non-negotiable rules:
 - Do not tune thresholds or rewrite A36 gold labels without measurement.
 - Keep the SDK UI-free and its public API stable.
 - A roadmap item in `docs/07` becomes ✅ only after a pushed tag contains it.
+
+## Current consumable release
+
+`v0.5.0` (git tag only, not pub.dev). Two packages:
+
+- `sycore_guard` — rules, arbiter, ingress/egress; no model required.
+- `packages/sycore_guard_decima` — opt-in Decima model; host supplies the
+  ~181 MB weights and the Android R8 keep rules.
+
+Install snippets, model layout, measured limits and the provisional A40
+caveat: [`docs/09-حالة-الاستهلاك.md`](docs/09-حالة-الاستهلاك.md).
