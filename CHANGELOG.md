@@ -19,12 +19,16 @@ The full release roadmap lives in
   1,806 ms) against the <1.5 s target. On-device isolation showed 2.65 s of the
   tokenizer time is parsing JSON, 1.93 s of it building the 580,604-entry merge
   table; minifying the file changed nothing, and even a synthetic pre-resolved
-  format (0.2 s floor) plus the ONNX session exceeds 1.5 s, so this model cannot
-  pass on this device class. XNNPACK (session 1.59 s, inference 388 ms) and NNAPI
+  format (0.2 s floor) plus the ONNX session exceeds the retired 1.5 s
+  critical-path target. XNNPACK (session 1.59 s, inference 388 ms) and NNAPI
   (1.64 s, 396 ms) were no better than CPU 4-thread (1.55 s, 382 ms). Long
-  1,417-token input took 3,367 ms across eight windows. Android release-mode
-  launch/R8 integration remains unvalidated; Phase 1a is **not passed** and there
-  is no production/default path change. Reproducer: `tool/phase1a_probe/rust_bench`. See
+  1,417-token input took 3,367 ms across eight windows. Under decision **A43**
+  the owner accepts the measured 4,996 ms cold init for an **opt-in,
+  background-initialized** model path that never blocks (≤6 s, 64-bit,
+  ≥6 GB RAM); the <1.5 s critical-path gate is retired as a target and kept as
+  a measurement. Phase 1a remains open on Android tokenizer packaging,
+  release-mode validation, and peak RSS, and there is still no
+  production/default path change. Reproducer: `tool/phase1a_probe/rust_bench`. See
   [`docs/evaluation/runs/2026-12-02-decima-pii-phase1a-linux.md`](docs/evaluation/runs/2026-12-02-decima-pii-phase1a-linux.md) and
   [`docs/evaluation/runs/2026-12-02-decima-pii-phase1a-android-m2101k7bg.md`](docs/evaluation/runs/2026-12-02-decima-pii-phase1a-android-m2101k7bg.md).
 

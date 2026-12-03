@@ -187,27 +187,36 @@ initialization itself (or remain blocked); do not change the threshold.
 
 ## Decision
 
-**Full Phase 1a: not passed.** Tokenizer byte offsets work on this Android
-arm64 device in the experimental package fork; standard warm p95 is under
-100 ms in profile mode. However, cold load fails by a wide margin, one scored
-span differs from the reference, multi-window text takes seconds, and the
-release-mode launch/JNI integration has not been validated. Do not start Phase
-1b, add `lib/sycore_guard_decima.dart`, or alter the default path.
+**Performance gate re-scoped by the owner (A43); full Phase 1a still not closed.**
+Tokenizer byte offsets work on this Android arm64 device in the experimental
+package fork, and standard warm p95 is under 100 ms in profile mode. The measured
+**4,996 ms cold init is now accepted** (limit: 6,000 ms) on the condition that the
+model path is opt-in, initializes in the background, never blocks a request, and
+never lifts a decision above `ask`. Device floor: 64-bit, ≥6 GB RAM. The old
+<1,500 ms critical-path target is retired as a gate and kept only as a recorded
+measurement.
 
-The cold-load investigation above closes the "just optimize initialization"
-option for this model on this device class: the merge-table build (1.93 s) can be
-removed only with a pre-resolved binary tokenizer, and the measured lower bound
-for such a format (0.2 s) plus the ONNX session alone (1.40–1.81 s) still exceeds
-1,500 ms. XNNPACK and NNAPI do not improve either half. Meeting the gate requires
-a smaller model/backbone (Phase 0 re-run) or a deliberate background-warm-up
-architecture with a re-scoped gate; both are decisions, not tuning.
+This acceptance does not make the model shippable yet. Remaining blockers:
 
-Next work, if approved: (1) resolve and test the release-mode Android launch and
-R8/ONNX keep configuration; (2) decide between a lighter backbone and a
-background-warm-up architecture, then remeasure peak RSS; (3) investigate H-020
-and the diacritics mismatch across CPU targets; (4) repeat warm/cold/RAM
-measurements after thermal stabilization. Only after those checks should the
-Phase 1a gate be reviewed again.
+1. **Mobile tokenizer packaging.** Published `hf_tokenizers` 1.2.3 refuses
+   Android/iOS; every number here came from a local fork with a manually
+   cross-compiled arm64 `.so`. Shipping needs a maintained fork with CI
+   prebuilts, or an upstream mobile hook.
+2. **Release mode.** R8 keep rules for ONNX are known, but release-mode launch and
+   the full pipeline have not been validated.
+3. **Peak RSS.** 546–554 MiB is a sampled RSS, not a peak; measure before any
+   default enablement.
+4. **Value over rules (`A40` stays ✎).** Nothing yet shows the model adds enough
+   over the rules path to justify 148 MB and ~600 MiB; that needs the independent
+   ~200-case set.
+
+Do not start Phase 1b, add `lib/sycore_guard_decima.dart`, or change the default
+path until the packaging, release, and RSS items are closed.
+
+Next work, if approved: (1) choose the Android tokenizer packaging path; (2)
+validate release mode and R8; (3) measure peak RSS after thermal stabilization;
+(4) measure model-vs-rules coverage on the independent set before deciding
+whether the model earns its size.
 
 ## Evidence
 
