@@ -20,5 +20,11 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^6.0.0
 
+# The decima package pins its core dependency to the release tag for
+# consumers. Inside this monorepo the harness must use the local core instead.
+dependency_overrides:
+  sycore_guard:
+    path: ../../../
+
 flutter:
   uses-material-design: false
