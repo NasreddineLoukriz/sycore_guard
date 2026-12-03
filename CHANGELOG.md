@@ -12,9 +12,9 @@ The full release roadmap lives in
 ### Added
 - None yet.
 
-### Verified
+### Changed
 
-- **Android tokenizer packaging (A44)**: the `hf_tokenizers` fork
+- **Verified Android tokenizer packaging (A44)**: the `hf_tokenizers` fork
   (`NasreddineLoukriz/tokenizers`, tag `v0.5.1`) now publishes
   `libtokenizers_ffi-android-arm64.so` (NDK r28c, API 21, SHA-256
   `ed1de784…812d26`) alongside the four desktop assets. A throwaway Flutter app
