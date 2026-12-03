@@ -27,6 +27,7 @@ const variants = <Variant>[
   ),
   Variant('xnnpack', [OrtProvider.XNNPACK, OrtProvider.CPU], 4, {}),
   Variant('nnapi', [OrtProvider.NNAPI, OrtProvider.CPU], 4, {}),
+  Variant('qnn', [OrtProvider.QNN, OrtProvider.CPU], 4, {}),
 ];
 
 Future<void> main() async {
@@ -104,6 +105,7 @@ Future<void> main() async {
     'prepareMs': prepare.elapsedMicroseconds / 1000,
     'modelBytes': model.lengthSync(),
     'rssMb': _rss(),
+    'peakRssMb': _peakRss(),
     'variants': results,
   };
   final output = '${docs.path}/ep-summary.json';
@@ -123,6 +125,15 @@ bool _finite(Object? values) {
     }
   }
   return true;
+}
+
+double _peakRss() {
+  for (final line in File('/proc/self/status').readAsLinesSync()) {
+    if (line.startsWith('VmHWM:')) {
+      return int.parse(line.split(RegExp(r'\s+'))[1]) / 1024;
+    }
+  }
+  return -1;
 }
 
 double _rss() {

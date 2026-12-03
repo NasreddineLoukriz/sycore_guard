@@ -224,3 +224,4 @@ whether the model earns its size.
 - Execution-provider probe output: [`2026-12-03-decima-pii-phase1a-android-eps.json`](2026-12-03-decima-pii-phase1a-android-eps.json)
 - Python ORT 1.28.0 reference: [`2026-12-02-decima-pii-phase1a-python-ort128.jsonl`](2026-12-02-decima-pii-phase1a-python-ort128.jsonl)
 - Desktop comparison: [`2026-12-02-decima-pii-phase1a-linux.md`](2026-12-02-decima-pii-phase1a-linux.md)
+- Second device class (flagship): [`2026-12-03-decima-pii-phase1a-android-s24ultra.md`](2026-12-03-decima-pii-phase1a-android-s24ultra.md)

@@ -11,6 +11,18 @@ The full release roadmap lives in
 
 ### Added
 
+- **Decima Phase 1a second device class (Galaxy S24 Ultra)**: repeated the same
+  probes on SM-S928B (Snapdragon 8 Gen 3, Android 17, 11.35 GB RAM). JSON
+  tokenizer load was 1,101–1,185 ms and session creation 614–682 ms, so cold
+  init is **≈1.72 s** (vs 4,996 ms on the mid-range phone): flagships are ~2.4×
+  faster, not 10×. XNNPACK (519–557 ms / 90–92 ms inference) and NNAPI
+  (510–563 ms / 90–92 ms) again did not beat CPU (614–682 ms / 87–89 ms); QNN
+  was rejected because the plain `onnxruntime-android` artifact has no Qualcomm
+  provider. Peak `VmHWM` was **553 MiB** (end-of-run RSS 365 MiB), the first real
+  peak measurement of the model path. Accuracy parity on this device is
+  unmeasured. This confirms `A43`'s background warm-up for both classes and does
+  not change the default path. See
+  [`docs/evaluation/runs/2026-12-03-decima-pii-phase1a-android-s24ultra.md`](docs/evaluation/runs/2026-12-03-decima-pii-phase1a-android-s24ultra.md).
 - **Decima Phase 1a feasibility measurement (Linux + Android profile)**: Dart
   token IDs and offsets matched Python/ORT 1.28.0 on all 109 test/stress inputs.
   Linux scored-set p95 was 29.4 ms; the physical M2101K7BG Android phone scored

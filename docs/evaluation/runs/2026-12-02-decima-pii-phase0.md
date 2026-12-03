@@ -359,6 +359,13 @@ v0.3.0.
      388 ms، وNNAPI إلى 1,644/396 ms، مقابل CPU ‏1,549/382 ms. `disable_prepacking`
      خفّض الإنشاء 150 ms لكنه ضاعف زمن الاستدلال (725 ms). لا مزوّد يفيد. كل
      أوراق التحسين المتاحة للتطبيق قيست الآن.
+   - **فئة جهاز ثانية (Galaxy S24 Ultra، SM-S928B، Snapdragon 8 Gen 3):**
+     tokenizer=1,101–1,185 ms وجلسة ONNX=614–682 ms، أي cold init ‏**≈1.72 s**،
+     وp95 أفضل. XNNPACK/NNAPI بلا فائدة مرة أخرى، وQNN مرفوض لأن حزمة
+     `onnxruntime-android` القياسية لا تضم مزوّد Qualcomm. ذروة الذاكرة
+     (`VmHWM`) ‏**553 MiB** مقابل 365 MiB نهاية التشغيل. الـflagship أسرع
+     ~2.4× لا 10×؛ لذلك `A43` يبقى الافتراضي للفئتين. التقرير:
+     [`phase1a-s24ultra.md`](2026-12-03-decima-pii-phase1a-android-s24ultra.md).
    - المطلوب قبل إغلاق Phase 1a: حل التغليف على Android، والتحقق من release،
      وقياس peak RSS بعد استقرار حراري، ومراجعة H-020 واختلاف التشكيل بين CPU
      targets. ثم قياس «ماذا يضيف النموذج فوق القواعد» قبل أي تكامل (A40).
@@ -366,7 +373,8 @@ v0.3.0.
      (التغليف/release/peak RSS) وقياس القيمة المضافة فوق القواعد.
    - النتائج محفوظة في
      [`phase1a-linux.md`](2026-12-02-decima-pii-phase1a-linux.md)،
-     [`phase1a-android.md`](2026-12-02-decima-pii-phase1a-android-m2101k7bg.md)، و
+     [`phase1a-android.md`](2026-12-02-decima-pii-phase1a-android-m2101k7bg.md)،
+     [`phase1a-s24ultra.md`](2026-12-03-decima-pii-phase1a-android-s24ultra.md)، و
      [`tool/phase1a_probe`](../../../tool/phase1a_probe).
 3. **Phase 1b — التكامل كطبقة مساعدة:**
    - entrypoint منفصل (`lib/sycore_guard_decima.dart`، قرار A30)، بلا شحن
