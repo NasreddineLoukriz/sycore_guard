@@ -10,6 +10,11 @@ The full release roadmap lives in
 ## [Unreleased]
 
 ### Added
+- None yet.
+
+## [0.4.1] - 2026-12-03
+
+### Added
 
 - **Decima Phase 1a second device class (Galaxy S24 Ultra)**: repeated the same
   probes on SM-S928B (Snapdragon 8 Gen 3, Android 17, 11.35 GB RAM). JSON
