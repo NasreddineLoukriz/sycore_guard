@@ -70,8 +70,42 @@ schema-in-prompt request and applies the same grounding verifier.
 ```yaml
 dependencies:
   sycore_guard:
-    path: ../sycore_guard # local development
+    git:
+      url: https://github.com/NasreddineLoukriz/sycore_guard.git
+      ref: v0.5.0
 ```
+
+For local development inside this repository, use `path: ../sycore_guard`
+instead.
+
+### Optional on-device Decima model
+
+The core package needs no model. If the app ships the model (~181 MB) and wants
+contextual PII spans, add the separate package:
+
+```yaml
+dependencies:
+  sycore_guard:
+    git:
+      url: https://github.com/NasreddineLoukriz/sycore_guard.git
+      ref: v0.5.0
+  sycore_guard_decima:
+    git:
+      url: https://github.com/NasreddineLoukriz/sycore_guard.git
+      ref: v0.5.0
+      path: packages/sycore_guard_decima
+```
+
+```dart
+final warmUp = DecimaWarmUp(modelDirectory: modelDir);
+final guard = SycoreGuard(classifier: warmUp.classifier);
+// Rules answer immediately; model spans start when warmUp.isReady.
+```
+
+The host supplies `tokenizer.json`, `pii_meta.json` and
+`onnx/model_nbits8.onnx`; see
+[`packages/sycore_guard_decima/README.md`](packages/sycore_guard_decima/README.md)
+for the Android R8 keep rules and measured costs.
 
 The host supplies/registers the inference engine. `GuardModelInstaller` can
 download, verify, and activate the default Qwen3-0.6B `.litertlm` weights from a
